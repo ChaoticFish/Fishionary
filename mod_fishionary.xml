@@ -6,7 +6,7 @@
 	<copyright>(C) 2026 Chaotic Fish Design</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorUrl>https://chaoticfishdesign.com</authorUrl>
-	<version>0.2.0</version>
+	<version>0.3.0</version>
 	<description>MOD_FISHIONARY_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Fishionary</namespace>
 	<scriptfile>script.php</scriptfile>
@@ -35,6 +35,11 @@
 				<field name="look" type="list" label="MOD_FISHIONARY_FIELD_LOOK" description="MOD_FISHIONARY_FIELD_LOOK_DESC" default="corporate" validate="options">
 					<option value="corporate">MOD_FISHIONARY_LOOK_CORPORATE</option>
 					<option value="classic">MOD_FISHIONARY_LOOK_CLASSIC</option>
+					<option value="simple">MOD_FISHIONARY_LOOK_SIMPLE</option>
+					<option value="elegant">MOD_FISHIONARY_LOOK_ELEGANT</option>
+					<option value="chaotic">MOD_FISHIONARY_LOOK_CHAOTIC</option>
+					<option value="civic">MOD_FISHIONARY_LOOK_CIVIC</option>
+					<option value="friendly">MOD_FISHIONARY_LOOK_FRIENDLY</option>
 				</field>
 				<field name="char_limit" type="number" label="MOD_FISHIONARY_FIELD_LIMIT" description="MOD_FISHIONARY_FIELD_LIMIT_DESC" default="200" min="0" step="10" filter="integer" />
 				<field name="show_search" type="radio" label="MOD_FISHIONARY_FIELD_SEARCH" description="MOD_FISHIONARY_FIELD_SEARCH_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
@@ -57,6 +62,11 @@
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
+				<field name="letters_pos" type="list" label="MOD_FISHIONARY_FIELD_LETTERS_POS" description="MOD_FISHIONARY_FIELD_LETTERS_POS_DESC" default="top" validate="options" showon="show_letters:1">
+					<option value="top">MOD_FISHIONARY_POS_TOP</option>
+					<option value="left">MOD_FISHIONARY_POS_LEFT</option>
+					<option value="right">MOD_FISHIONARY_POS_RIGHT</option>
+				</field>
 				<field name="link_related" type="radio" label="MOD_FISHIONARY_FIELD_LINKS" description="MOD_FISHIONARY_FIELD_LINKS_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
@@ -66,6 +76,14 @@
 					<option value="1">JYES</option>
 				</field>
 				<field name="sticky_offset" type="number" label="MOD_FISHIONARY_FIELD_OFFSET" description="MOD_FISHIONARY_FIELD_OFFSET_DESC" default="0" min="0" max="400" step="1" filter="integer" showon="sticky:1" />
+			</fieldset>
+			<fieldset name="export" label="MOD_FISHIONARY_TAB_EXPORT">
+				<field name="show_export" type="radio" label="MOD_FISHIONARY_FIELD_EXPORT" description="MOD_FISHIONARY_FIELD_EXPORT_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="export_access" type="accesslevel" label="MOD_FISHIONARY_FIELD_EXPORT_ACCESS" description="MOD_FISHIONARY_FIELD_EXPORT_ACCESS_DESC" default="1" filter="integer" showon="show_export:1" />
+				<field name="export_name" type="text" label="MOD_FISHIONARY_FIELD_EXPORT_NAME" description="MOD_FISHIONARY_FIELD_EXPORT_NAME_DESC" default="glossary" filter="string" showon="show_export:1" />
 			</fieldset>
 		</fields>
 	</config>

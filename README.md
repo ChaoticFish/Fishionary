@@ -1,28 +1,33 @@
 # Fishionary
 
-A searchable glossary table for Joomla, built from one or more CSV files. Part of the Chaotic Fish Design tools.
+A searchable glossary table for Joomla, built from one or more CSV or JSON files. Part of the Chaotic Fish Design tools.
 
 - Search as you type, with the words you typed highlighted and the best matches (exact term, then terms that start with it) listed first.
 - A jump-to-letter bar, kept in view while the table scrolls.
 - A simple table: the term in bold, then whichever of Meaning, Definition and Related terms your file has.
 - Long definitions are cut at a limit you set and expand in place with **More**.
 - Related terms that are also entries become links that jump to them.
-- Two looks: **Corporate** (the default: flat, neutral, thin rules, follows the site's light or dark theme) and **Classic** (the original teal look).
+- Seven looks: **Corporate** (the default: flat, neutral, thin rules), **Classic** (the original teal look), and five that match SquidForm's: **Simple**, **Elegant**, **Chaotic**, **Civic** and **Friendly**. All follow the site's light or dark theme.
+- The letters can run across the top or down the left or right side.
+- An **Export** button (CSV, JSON, Print) that you can limit to an access level or switch off.
+- CSV and JSON files, mixed freely.
 - Every entry has its own link (`#fsn1-ato`), so you can point someone straight at a term.
 - The full table is real HTML from the server, so it works without JavaScript (the search and More button need it).
 
-**Version 0.2.0 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
+**Version 0.3.0 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
 
 ## Install
 
-1. Download `mod_fishionary-0.2.0.zip`.
+1. Download `mod_fishionary-0.3.0.zip`.
 2. System → Install → Extensions → upload the zip.
-3. Put your CSV file in the site's `files` folder (or anywhere inside the site folder).
-4. Content → Site Modules → New → **Fishionary**. Set **CSV files**, pick a position (or leave the position empty and load it from an article, see below), and publish.
+3. Put your CSV or JSON file in the site's `files` folder (or anywhere inside the site folder).
+4. Content → Site Modules → New → **Fishionary**. Set **Glossary files**, pick a position (or leave the position empty and load it from an article, see below), and publish.
 
 Updates come through System → Update → Extensions once the site has the Chaotic Fish Design update server.
 
-## Your CSV
+## Your files
+
+### CSV
 
 One header row, then one entry per row. Any of these layouts work:
 
@@ -45,9 +50,27 @@ One header row, then one entry per row. Any of these layouts work:
 - Rows with no term are skipped. Exact duplicate rows (same term, meaning and definition) are dropped; the same term with a different definition is kept, and gets its own link.
 - Files over 10 MB are skipped.
 
+### JSON
+
+A `.json` file is read the same way, with the same header names and the same rules. These shapes work:
+
+```json
+[
+  {"Acronym": "ATO", "Meaning": "Authority to Operate", "Definition": "Formal permission to run.", "Related terms": ["RMF", "POA&M"]},
+  {"Acronym": "RMF", "Definition": "A process."}
+]
+```
+
+- **A list of objects** (above). Key names are matched like CSV headers and **case does not matter** (`Term` and `term` are one column). Use the same key names in every entry. Related terms can be a list or one string separated by `;`.
+- **A list of lists**, where the first list is the header: `[["Term","Definition"],["Cache","A nearby copy."]]`.
+- **An object that holds the list** under `entries`, `terms`, `glossary`, `items`, `data`, `rows`, `records` or `definitions`: `{"entries": [ ... ]}`.
+- **An object keyed by term**: `{"Cache": "A nearby copy.", "Bandwidth": {"meaning": "Capacity", "definition": "How much data."}}`. A plain string is the definition.
+- UTF-8 (with or without a byte order mark) is expected. A file that is not valid JSON is skipped, and a Super User sees a note with the reason.
+- To go the other way, **Export → Download JSON** writes a file in the first shape, which this module reads back.
+
 ### More than one file
 
-Put one path per line in **CSV files**:
+Put one path per line in **Glossary files**:
 
 ```
 files/glossary/network.csv
@@ -57,17 +80,17 @@ files/glossary/security.csv
 or let a pattern pick up everything in a folder:
 
 ```
-files/glossary/*.csv
+files/glossary/*
 ```
 
-All files are merged into one glossary. Each file is matched by its own header names, so the files should share the same headers, but the columns can be in a different order. Paths are from the site folder, may not contain `..`, must end in `.csv`, and must stay inside the site folder.
+CSV and JSON files can be listed together. All files are merged into one glossary. Each file is matched by its own header names, so the files should share the same headers, but the columns can be in a different order. Paths are from the site folder, may not contain `..`, must end in `.csv` or `.json`, and must stay inside the site folder. A pattern quietly skips other kinds of file in the folder.
 
 ## Settings
 
 | Setting | Default | What it does |
 |---|---|---|
-| CSV files | `files/glossary.csv` | One path per line; `*` allowed. |
-| Look | Corporate | Corporate or Classic (teal). See "Looks" below. |
+| Glossary files | `files/glossary.csv` | One path per line; `*` allowed; CSV and JSON. |
+| Look | Corporate | Corporate, Classic, Simple, Elegant, Chaotic, Civic or Friendly. See "Looks" below. |
 | Related terms are separated by | Semicolons or `\|` | Add commas only if your file uses them. |
 | Definition length limit | 200 | Longer definitions are cut near this many characters and get a **More** button. 0 never cuts. A definition only slightly over the limit (under 20 characters over) stays whole. |
 | Search box | Yes | Filter as you type. |
@@ -75,25 +98,37 @@ All files are merged into one glossary. Each file is matched by its own header n
 | Highlight search words | Yes | Marks what you typed. A hit that is hidden by the cut opens that definition for you. |
 | Show the entry count | Yes | "12 of 1,000 entries". When off it is still read out to screen readers. |
 | Jump-to-letter bar | Yes | A to Z links; letters with no entries are greyed out. Clicking one during a search clears the search. |
+| Letters go | Across the top | Across the top, or in a column down the left or right side. On screens narrower than 600 px a side column becomes a row above the table. |
 | Link related terms | Yes | A related term that is also an entry becomes a link. |
 | Keep the search and letters in view | Yes | Sticky bar. Not used on screens narrower than 600 px. |
 | Distance from the top (px) | 0 | Raise it if your site has a fixed header that would cover the bar. |
+| Export button (Export tab) | Yes | Shows **Export** above the table. |
+| Who sees the Export button | Public | An access level. Only people in it see the button. |
+| Download file name | `glossary` | For the CSV and JSON downloads. |
 
 Joomla's own module settings apply as usual: **Access** (who sees it), **Position**, **Pages**, and **Caching** (worth turning on for a long glossary).
 
 ## Looks
 
-**Corporate** (default) is flat and restrained: your template's own type, thin grey rules, a light grey header band, square corners (2 px), a navy accent used only for the header rule and the letter buttons' hover, a soft yellow for search hits, and a thin accent bar at the left of the row under the pointer. Nothing is tinted behind text, so links keep their contrast. It reads the site's Bootstrap colours, so a dark theme (`data-bs-theme="dark"`) gives a dark table with no extra CSS.
+All seven share one structure and follow the site's Bootstrap colours, so a dark theme (`data-bs-theme="dark"`) gives a dark table with no extra CSS. Nothing is tinted behind a link, so links keep their contrast. Corporate and Classic are in the main stylesheet; the other five are in a second file that loads only when one of them is chosen.
 
-**Classic** is the original look: teal letter buttons and group bars, rounder corners, bright yellow hits.
+- **Corporate** (default): flat and restrained. Your template's own type, thin grey rules, a light grey header band, square corners (2 px), a navy accent used only for the header rule and the letter buttons' hover, a soft yellow for search hits, and a thin accent bar at the left of the row under the pointer.
+- **Classic**: the original look. Teal letter buttons and group bars, rounder corners, bright yellow hits.
+- **Simple**: adds nothing of its own. Your template's borders and greys, no colour accent. Pick it when the template already styles tables well.
+- **Elegant**: serif headings and terms, small capitals in the header, an underline-only search box, letters as plain links, and lots of air. A slate-blue accent.
+- **Chaotic**: Chaotic Fish Design. Cream paper in an inked box with a hard purple shadow, orange letter keys with a hard shadow, purple handwriting for terms and purple group bars. The handwriting font is Caveat if your site already has it, otherwise the system's handwriting face (nothing loads from outside).
+- **Civic**: plain-spoken and sturdy, in the style of government service sites. Larger text, bold terms, 2 px dark outlines, a thick rule under the header, group bars with a thick blue edge and large letter targets.
+- **Friendly**: rounded and soft. Pill-shaped letter keys and search box, tinted group bars and a teal accent.
 
 ### Overriding the look
 
-Both looks are made of custom properties on the `.fsn` wrapper, so a few lines in the site's CSS restyle the whole table without touching the module. For example, to use a company blue:
+Every look is a set of custom properties on the `.fsn` wrapper, so a few lines in the site's CSS restyle the whole table without touching the module. Each look has its own class (`fsn--corporate`, `fsn--classic`, `fsn--elegant` and so on), so name it to win over the look's own values. For example, to use a company blue in the Corporate look:
 
 ```css
-.fsn{--fsn-accent:#005a9c;--fsn-radius:0}
+.fsn.fsn--corporate{--fsn-accent:#005a9c;--fsn-radius:0}
 ```
+
+In dark mode the look's own dark values apply from `[data-bs-theme="dark"] .fsn--<look>`; give your own dark override the same selector.
 
 | Property | What it colours |
 |---|---|
@@ -109,8 +144,29 @@ Both looks are made of custom properties on the `.fsn` wrapper, so a few lines i
 | `--fsn-key-bg`, `--fsn-key-ink`, `--fsn-key-line` | the letter buttons at rest |
 | `--fsn-key-hover-bg`, `--fsn-key-hover-ink` | the letter buttons on hover |
 | `--fsn-focus` | the keyboard focus ring (default: the text colour) |
-| `--fsn-radius` | the corner radius of the search box and letter buttons |
+| `--fsn-radius` | the corner radius of the search box and the Export menu |
+| `--fsn-key-r` | the corner radius of the letter and Export buttons (default: `--fsn-radius`) |
+| `--fsn-bw` | the width of the search box and key outlines |
+| `--fsn-head-rule` | the thickness of the rule under the table header |
+| `--fsn-pad-y` | the up and down padding of table cells |
+| `--fsn-shadow` | a shadow behind the letter and Export buttons (default: none) |
+| `--fsn-font-head` | the font of terms and group letters (default: the template's) |
+| `--fsn-ink`, `--fsn-size` | the text colour and size of the whole table (default: inherited) |
 | `--fsn-muted` | the entry count |
+
+## Letters on the side
+
+**Letters go** sets the letter bar across the top (default) or as a column down the left or right side of the table. The search box and Export button stay on top. With **Keep the search and letters in view** on, the column stays in view while the table scrolls, and scrolls on its own if the window is too short to show all 26 letters. On screens narrower than 600 px it becomes a row above the table.
+
+## Export
+
+The **Export** button opens a small menu: **Download CSV**, **Download JSON** and **Print**. A line in the menu says what will be exported: all the entries, or only the ones matching the current search.
+
+- The export is built in the visitor's browser from what is on the page, so it never holds more than the page shows, and no file address is exposed. It needs JavaScript (the button stays hidden without it).
+- CSV opens in Excel with accents intact (it has a byte order mark), uses the table's column titles as its header, and gives full definitions even where the page shows a cut. Related terms are joined with `; `. A cell that starts with `=`, `+`, `-` or `@` gets a leading `'` so a spreadsheet will not run it as a formula (numbers are left alone).
+- JSON is a list of objects with the keys `term`, `meaning`, `definition` and `related` (a list), for the columns that exist. Fishionary reads it back as a glossary file.
+- **Print** uses the browser's print dialog with a clean layout: the search, letters and buttons are hidden and every definition is shown in full.
+- **Who sees the Export button** picks an access level. Note that this only hides the button; whoever can see the glossary can already read every entry on the page. Switch **Export button** off to remove it.
 
 ## Using it inside an article
 
@@ -139,12 +195,22 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 ## For developers
 
 - Everything uses the `fsn-` prefix: classes (`.fsn`, `.fsn-bar`, `.fsn-table`, `.fsn-row`, `.fsn-term`, `.fsn-hit`), custom properties (`--fsn-accent`, `--fsn-bg`, `--fsn-line`, `--fsn-top`, `--fsn-bar`) and data attributes (`data-fsn-*`).
-- Events (they bubble from the `.fsn` element): `fishionary:search` with `{query, count}` and `fishionary:jump` with `{id, term}`.
+- Events (they bubble from the `.fsn` element): `fishionary:search` with `{query, count}`, `fishionary:jump` with `{id, term}` and `fishionary:export` with `{format, count}`.
 - Anchors: each entry's row is `#fsn<moduleId>-<term>` (for example `#fsn123-ato`; a repeated term gets `-2`), each letter group is `#fsn<moduleId>_letter_A` (`_0` for numbers and symbols).
-- Where the entries come from is one function (`loadEntries` in `FishionaryHelper`). It returns plain arrays (term, meaning, definition, related), so a database source can replace the CSV reading without changing the table, script or styles. Planned, not built.
+- Where the entries come from is one interface: `Source\SourceInterface::load()`, chosen in `FishionaryHelper::source()`. `Source\FileSource` reads CSV and JSON. It returns plain arrays (term, meaning, definition, related), so a database source can implement the same interface without changing the table, script or styles. Planned, not built.
 - Size: a 1,000-entry glossary with a quarter of its definitions long is about 600 KB of HTML, about 80 KB once gzip is on (long definitions are written twice so the page works without JavaScript). Make sure gzip is on and turn on module caching.
 
 ## Changelog
+
+### 0.3.0 (beta, 2026-12-08)
+
+- **Five more looks**, matching SquidForm's: Simple, Elegant, Chaotic, Civic and Friendly, each with light and dark versions. They load from a second stylesheet only when chosen. Corporate and Classic are unchanged apart from a new `fsn--corporate` class on the wrapper.
+- **JSON files** are read as well as CSV, in four shapes (list of objects, list of lists, an object holding the list, an object keyed by term). CSV and JSON can be mixed in one glossary and one pattern (`files/glossary/*`).
+- **Letters go**: across the top, or down the left or right side, with a sticky column that scrolls if it is taller than the window and a row on phones.
+- **Export**: CSV, JSON and Print, limited to an access level or switched off. Exports what the page shows (all entries, or the search matches).
+- The file reading moved into `Source\FileSource` behind `SourceInterface`, ready for a database source.
+- The setting formerly called **CSV files** is now **Glossary files** (same saved value, so existing modules keep working).
+- Related terms are now wrapped in `<span class="fsn-ri">` / `<a class="fsn-ri">` (needed for Export).
 
 ### 0.2.0 (beta, 2026-12-04)
 
@@ -172,6 +238,11 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 10. On a Bootstrap 5.3 site, switch the theme to dark: the Corporate table goes dark with readable text, rules and hover. View on a phone: the rows stack with labels, and nothing scrolls sideways.
 11. Tab through: search box, letters, More buttons and related links all show a visible focus ring.
 12. Point CSV files at a missing path: a Super User sees a note, other visitors see nothing.
+13. Switch **Look** through all seven (light and dark) and reload each time: readable text, visible focus ring, letter keys and search box all look like the same look.
+14. Save a few entries as a `.json` file in each of the shapes above and add it to **Glossary files** next to a CSV: the entries merge. Break the JSON on purpose (delete a bracket): a Super User sees "not valid JSON", nobody else sees anything.
+15. Set **Letters go** to left, then right: the column sits beside the table, stays in view while scrolling, and clicking a letter jumps to it. Narrow the window under 600 px: it becomes a row above the table.
+16. Export: search for a word, open **Export**, and check the line says it exports the matches. Download CSV and open it in Excel: accents are right and the header matches the table. Download JSON and add it back as a glossary file. Print preview shows no search box or buttons and no "More" buttons.
+17. Set **Who sees the Export button** to Registered: a logged-out visitor sees no button; a logged-in one does. Switch **Export button** off: nobody does.
 
 ## License
 

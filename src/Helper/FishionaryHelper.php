@@ -2,7 +2,7 @@
 
 /**
  * @package    mod_fishionary
- * @version    0.2.0
+ * @version    0.3.0
  * @copyright  (C) 2026 Chaotic Fish Design
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
@@ -11,31 +11,22 @@ namespace ChaoticFishDesign\Module\Fishionary\Site\Helper;
 
 \defined('_JEXEC') or die;
 
+use ChaoticFishDesign\Module\Fishionary\Site\Source\FileSource;
+use ChaoticFishDesign\Module\Fishionary\Site\Source\SourceInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
 /**
  * Reads glossary entries and shapes them for the template.
  *
- * The entries come from one step only (loadEntries). It reads CSV files today;
- * a database source can replace it later without touching the template, the
- * script or the styles, as long as it returns the same entry arrays.
+ * The entries come from one step only (source()). It reads CSV and JSON files
+ * today (Source\FileSource); a database source can implement the same interface
+ * later without touching the template, the script or the styles.
  */
 class FishionaryHelper
 {
-	/** Files larger than this are skipped (bytes). */
-	private const MAX_BYTES = 10485760;
-
 	/** A definition is only cut when at least this many characters would be hidden. */
 	private const TOLERANCE = 20;
-
-	/** Header names (letters only, lower case) that map to each field. */
-	private const ALIASES = array(
-		'term'       => array('term', 'acronym', 'abbreviation', 'abbr', 'initialism', 'word', 'name', 'entry'),
-		'meaning'    => array('meaning', 'expansion', 'standsfor', 'fullform', 'longform', 'spelledout', 'fullname', 'expanded'),
-		'definition' => array('definition', 'description', 'def', 'defn', 'explanation', 'details'),
-		'related'    => array('related', 'relatedterms', 'seealso', 'see', 'relateditems'),
-	);
 
 	/**
 	 * Build everything the template needs.
@@ -49,7 +40,7 @@ class FishionaryHelper
 	public function getGlossary(Registry $params, int $moduleId, string $root): array
 	{
 		$warnings = array();
-		$loaded   = $this->loadEntries($params, $root, $warnings);
+		$loaded   = $this->source($params)->load((string) $params->get('csv_files', ''), $root, $warnings);
 		$comma    = $params->get('related_split', 'semi') === 'comma';
 		$limit    = max(0, (int) $params->get('char_limit', 200));
 
@@ -158,228 +149,12 @@ class FishionaryHelper
 	}
 
 	/**
-	 * The one place entries come from. Returns raw entries (term, meaning,
-	 * definition, related as strings) and any header labels the source had.
+	 * The one place a source is chosen. Files today; a database source would
+	 * implement SourceInterface and be returned here when the setting asks for it.
 	 */
-	private function loadEntries(Registry $params, string $root, array &$warnings): array
+	private function source(Registry $params): SourceInterface
 	{
-		// Later: if ($params->get('source') === 'db') { return $this->fromDatabase($params, $warnings); }
-		$files = $this->listFiles((string) $params->get('csv_files', ''), $root, $warnings);
-
-		return $this->fromCsv($files, $warnings);
-	}
-
-	/**
-	 * Turn the settings text (one path per line, "*" allowed) into real, checked files.
-	 */
-	private function listFiles(string $setting, string $root, array &$warnings): array
-	{
-		$files    = array();
-		$rootReal = realpath($root);
-
-		if ($rootReal === false) {
-			$warnings[] = 'The site root could not be resolved.';
-
-			return $files;
-		}
-
-		foreach (preg_split('/\R/', $setting, -1, PREG_SPLIT_NO_EMPTY) as $line) {
-			$line = trim(str_replace('\\', '/', $line));
-
-			if ($line === '') {
-				continue;
-			}
-
-			if (strpos($line, "\0") !== false || preg_match('#(^|/)\.\.(/|$)#', $line)) {
-				$warnings[] = 'Not allowed (no ".." in paths): ' . $line;
-				continue;
-			}
-
-			$line = ltrim($line, '/');
-
-			$pattern = strpbrk($line, '*?[') !== false;
-
-			if ($pattern) {
-				$found = glob($rootReal . '/' . $line) ?: array();
-
-				if (!$found) {
-					$warnings[] = 'No files match: ' . $line;
-				}
-			} else {
-				$found = array($rootReal . '/' . $line);
-			}
-
-			foreach ($found as $path) {
-				$real = realpath($path);
-
-				if ($real === false || !is_file($real)) {
-					$warnings[] = 'File not found: ' . $line;
-					continue;
-				}
-
-				if (strncmp($real, $rootReal . DIRECTORY_SEPARATOR, strlen($rootReal) + 1) !== 0) {
-					$warnings[] = 'The file must be inside the site folder: ' . $line;
-					continue;
-				}
-
-				if (strtolower(pathinfo($real, PATHINFO_EXTENSION)) !== 'csv') {
-					if (!$pattern) {
-						$warnings[] = 'Only .csv files are read: ' . $line;
-					}
-
-					continue;
-				}
-
-				$files[$real] = $real;
-			}
-		}
-
-		return array_values($files);
-	}
-
-	/**
-	 * Read each file with its own header mapping, so files with the same
-	 * headers in a different order still merge.
-	 */
-	private function fromCsv(array $files, array &$warnings): array
-	{
-		$entries = array();
-		$labels  = array();
-
-		foreach ($files as $file) {
-			$name = basename($file);
-			$rows = $this->readCsv($file, $warnings);
-
-			if (count($rows) < 2) {
-				if ($rows) {
-					$warnings[] = $name . ': no entries below the header row.';
-				}
-
-				continue;
-			}
-
-			$header = array_shift($rows);
-			list($map, $own) = $this->mapHeaders($header, $name, $warnings);
-
-			foreach ($own as $field => $label) {
-				$labels[$field] = $labels[$field] ?? $label;
-			}
-
-			foreach ($rows as $row) {
-				$entry = array();
-
-				foreach (array('term', 'meaning', 'definition', 'related') as $field) {
-					$entry[$field] = isset($map[$field], $row[$map[$field]]) ? (string) $row[$map[$field]] : '';
-				}
-
-				$entries[] = $entry;
-			}
-		}
-
-		return array('entries' => $entries, 'labels' => $labels);
-	}
-
-	private function readCsv(string $file, array &$warnings): array
-	{
-		$name = basename($file);
-
-		if (filesize($file) > self::MAX_BYTES) {
-			$warnings[] = $name . ' is larger than 10 MB and was skipped.';
-
-			return array();
-		}
-
-		$text = file_get_contents($file);
-
-		if ($text === false) {
-			$warnings[] = $name . ' could not be read.';
-
-			return array();
-		}
-
-		if (strncmp($text, "\xEF\xBB\xBF", 3) === 0) {
-			$text = substr($text, 3);
-		} elseif (strncmp($text, "\xFF\xFE", 2) === 0 || strncmp($text, "\xFE\xFF", 2) === 0) {
-			$text = mb_convert_encoding($text, 'UTF-8', 'UTF-16');
-		}
-
-		// Excel's plain "CSV" is Windows-1252, its "CSV UTF-8" is UTF-8.
-		if (!mb_check_encoding($text, 'UTF-8')) {
-			$text = mb_convert_encoding($text, 'UTF-8', 'Windows-1252');
-		}
-
-		$firstLine = strtok($text, "\n") ?: '';
-		$best      = ',';
-		$most      = substr_count($firstLine, ',');
-
-		foreach (array(';', "\t") as $try) {
-			if (substr_count($firstLine, $try) > $most) {
-				$best = $try;
-				$most = substr_count($firstLine, $try);
-			}
-		}
-
-		$stream = fopen('php://temp', 'r+');
-		fwrite($stream, $text);
-		rewind($stream);
-
-		$rows = array();
-
-		while (($row = fgetcsv($stream, 0, $best, '"', '')) !== false) {
-			if ($row === array(null) || !array_filter($row, static fn($v) => trim((string) $v) !== '')) {
-				continue;
-			}
-
-			$rows[] = $row;
-		}
-
-		fclose($stream);
-
-		return $rows;
-	}
-
-	/**
-	 * Match header names to fields. If no term column is recognised, fall back to
-	 * the column order (term, [meaning], definition, [related]) and say so.
-	 *
-	 * @return  array  [field => column index, field => header text]
-	 */
-	private function mapHeaders(array $header, string $name, array &$warnings): array
-	{
-		$map    = array();
-		$labels = array();
-
-		foreach ($header as $i => $h) {
-			$letters = preg_replace('/[^a-z]/', '', mb_strtolower(trim((string) $h)));
-
-			if ($letters === '') {
-				continue;
-			}
-
-			foreach (self::ALIASES as $field => $names) {
-				if (!isset($map[$field]) && in_array($letters, $names, true)) {
-					$map[$field]    = $i;
-					$labels[$field] = trim((string) $h);
-					break;
-				}
-			}
-		}
-
-		if (!isset($map['term'])) {
-			$n      = count($header);
-			$orders = array(2 => array('term', 'definition'), 3 => array('term', 'meaning', 'definition'));
-			$order  = $orders[$n] ?? ($n >= 4 ? array('term', 'meaning', 'definition', 'related') : array('term'));
-			$map    = array();
-			$labels = array();
-
-			foreach ($order as $i => $field) {
-				$map[$field] = $i;
-			}
-
-			$warnings[] = $name . ': header names not recognised, so the column order was used (term, meaning, definition, related).';
-		}
-
-		return array($map, $labels);
+		return new FileSource();
 	}
 
 	private function splitRelated(string $value, bool $comma): array

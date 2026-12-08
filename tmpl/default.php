@@ -2,7 +2,7 @@
 
 /**
  * @package    mod_fishionary
- * @version    0.2.0
+ * @version    0.3.0
  * @copyright  (C) 2026 Chaotic Fish Design
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
@@ -49,33 +49,91 @@ $counter = (int) $params->get('show_count', 1) === 1;
 $letters = (int) $params->get('show_letters', 1) === 1;
 $links   = (int) $params->get('link_related', 1) === 1;
 $style   = ($sticky && $offset > 0) ? ' style="--fsn-top:' . $offset . 'px"' : '';
-$classes = 'fsn' . ($params->get('look', 'corporate') === 'classic' ? ' fsn--classic' : '') . ($sticky ? ' fsn--sticky' : '');
+
+$look = (string) $params->get('look', 'corporate');
+
+if (!in_array($look, array('corporate', 'classic', 'simple', 'elegant', 'chaotic', 'civic', 'friendly'), true)) {
+	$look = 'corporate';
+}
+
+// Corporate and Classic live in the main stylesheet; the other looks load their own file, only when used.
+if (!in_array($look, array('corporate', 'classic'), true)) {
+	$wa->useStyle('mod_fishionary.looks');
+}
+
+// Letters down the left or right side (a bar across the top on phones).
+$rail = $letters ? (string) $params->get('letters_pos', 'top') : 'top';
+$rail = in_array($rail, array('left', 'right'), true) ? $rail : '';
+
+// Export is shown to the chosen access level; it only holds what that person already sees on the page.
+$levels    = array(1);
+$user      = $app->getIdentity();
+
+if ($user && method_exists($user, 'getAuthorisedViewLevels')) {
+	$levels = array_map('intval', (array) $user->getAuthorisedViewLevels());
+}
+
+$canExport = (int) $params->get('show_export', 1) === 1 && in_array((int) $params->get('export_access', 1), $levels, true);
+$fileName  = trim((string) preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $params->get('export_name', 'glossary')), '-');
+$fileName  = $fileName === '' ? 'glossary' : $fileName;
+
+$classes = 'fsn fsn--' . $look . ($sticky ? ' fsn--sticky' : '') . ($rail !== '' ? ' fsn--rail-' . $rail : '');
 $gid     = static fn(string $letter): string => 'fsn' . $mid . '_letter_' . ($letter === '#' ? '0' : $letter);
+
+$nav = static function (string $extra) use ($g, $gid, $e): void {
+	echo '<nav class="fsn-letters' . $extra . '" aria-label="' . $e(Text::_('MOD_FISHIONARY_JUMP')) . '"><ul>';
+
+	foreach (array_merge(isset($g['groups']['#']) ? array('#') : array(), range('A', 'Z')) as $l) {
+		if (isset($g['groups'][$l])) {
+			echo '<li><a href="#' . $gid($l) . '">' . $e($l) . '</a></li>';
+		} else {
+			echo '<li><span class="fsn-off" aria-hidden="true">' . $e($l) . '</span></li>';
+		}
+	}
+
+	echo '</ul></nav>' . "\n";
+};
+
+$exportData = $canExport
+	? ' data-fsn-file="' . $e($fileName) . '" data-fsn-x-all="' . $e(Text::_('MOD_FISHIONARY_EXPORT_ALL')) . '" data-fsn-x-some="' . $e(Text::_('MOD_FISHIONARY_EXPORT_SOME')) . '"'
+	: '';
 ?>
-<div class="<?= $classes ?>" id="fsn<?= $mid ?>" data-fsn data-fsn-total="<?= $total ?>" data-fsn-rank="<?= (int) $params->get('rank', 1) ?>" data-fsn-highlight="<?= (int) $params->get('highlight', 1) ?>" data-fsn-all="<?= $e(Text::_('MOD_FISHIONARY_COUNT_ALL')) ?>" data-fsn-one="<?= $e(Text::_('MOD_FISHIONARY_COUNT_ONE')) ?>" data-fsn-some="<?= $e(Text::_('MOD_FISHIONARY_COUNT_SOME')) ?>" data-fsn-none="<?= $e(Text::_('MOD_FISHIONARY_NONE')) ?>" data-fsn-more="<?= $e(Text::_('MOD_FISHIONARY_MORE')) ?>" data-fsn-less="<?= $e(Text::_('MOD_FISHIONARY_LESS')) ?>"<?= $style ?>>
-<?php if ($search || $letters) : ?>
+<div class="<?= $classes ?>" id="fsn<?= $mid ?>" data-fsn data-fsn-total="<?= $total ?>" data-fsn-rank="<?= (int) $params->get('rank', 1) ?>" data-fsn-highlight="<?= (int) $params->get('highlight', 1) ?>" data-fsn-all="<?= $e(Text::_('MOD_FISHIONARY_COUNT_ALL')) ?>" data-fsn-one="<?= $e(Text::_('MOD_FISHIONARY_COUNT_ONE')) ?>" data-fsn-some="<?= $e(Text::_('MOD_FISHIONARY_COUNT_SOME')) ?>" data-fsn-none="<?= $e(Text::_('MOD_FISHIONARY_NONE')) ?>" data-fsn-more="<?= $e(Text::_('MOD_FISHIONARY_MORE')) ?>" data-fsn-less="<?= $e(Text::_('MOD_FISHIONARY_LESS')) ?>"<?= $exportData ?><?= $style ?>>
+<?php if ($search || $canExport || ($letters && $rail === '')) : ?>
 	<div class="fsn-bar">
+<?php if ($search || $canExport) : ?>
+		<div class="fsn-tools">
 <?php if ($search) : ?>
-		<div class="fsn-search">
-			<label class="fsn-lab" for="fsn<?= $mid ?>_q"><?= $e(Text::_('MOD_FISHIONARY_SEARCH_LABEL')) ?></label>
-			<input class="fsn-input" id="fsn<?= $mid ?>_q" type="search" autocomplete="off" spellcheck="false" placeholder="<?= $e(Text::_('MOD_FISHIONARY_SEARCH_PLACEHOLDER')) ?>">
-			<span class="fsn-count<?= $counter ? '' : ' fsn-vh' ?>" role="status"><?= $e(str_replace('{n}', number_format($total), $total === 1 ? Text::_('MOD_FISHIONARY_COUNT_ONE') : Text::_('MOD_FISHIONARY_COUNT_ALL'))) ?></span>
+			<div class="fsn-search">
+				<label class="fsn-lab" for="fsn<?= $mid ?>_q"><?= $e(Text::_('MOD_FISHIONARY_SEARCH_LABEL')) ?></label>
+				<input class="fsn-input" id="fsn<?= $mid ?>_q" type="search" autocomplete="off" spellcheck="false" placeholder="<?= $e(Text::_('MOD_FISHIONARY_SEARCH_PLACEHOLDER')) ?>">
+				<span class="fsn-count<?= $counter ? '' : ' fsn-vh' ?>" role="status"><?= $e(str_replace('{n}', number_format($total), $total === 1 ? Text::_('MOD_FISHIONARY_COUNT_ONE') : Text::_('MOD_FISHIONARY_COUNT_ALL'))) ?></span>
+			</div>
+<?php endif; ?>
+<?php if ($canExport) : ?>
+			<div class="fsn-export" hidden>
+				<button type="button" class="fsn-xbtn" id="fsn<?= $mid ?>_xb" aria-expanded="false" aria-controls="fsn<?= $mid ?>_x"><?= $e(Text::_('MOD_FISHIONARY_EXPORT')) ?></button>
+				<div class="fsn-xmenu" id="fsn<?= $mid ?>_x" hidden>
+					<p class="fsn-xnote"></p>
+					<button type="button" data-fsn-x="csv"><?= $e(Text::_('MOD_FISHIONARY_EXPORT_CSV')) ?></button>
+					<button type="button" data-fsn-x="json"><?= $e(Text::_('MOD_FISHIONARY_EXPORT_JSON')) ?></button>
+					<button type="button" data-fsn-x="print"><?= $e(Text::_('MOD_FISHIONARY_EXPORT_PRINT')) ?></button>
+				</div>
+			</div>
+<?php endif; ?>
 		</div>
 <?php endif; ?>
-<?php if ($letters) : ?>
-		<nav class="fsn-letters" aria-label="<?= $e(Text::_('MOD_FISHIONARY_JUMP')) ?>">
-			<ul>
-<?php foreach (array_merge(isset($g['groups']['#']) ? array('#') : array(), range('A', 'Z')) as $l) : ?>
-<?php if (isset($g['groups'][$l])) : ?>
-				<li><a href="#<?= $gid($l) ?>"><?= $e($l) ?></a></li>
-<?php else : ?>
-				<li><span class="fsn-off" aria-hidden="true"><?= $e($l) ?></span></li>
-<?php endif; ?>
-<?php endforeach; ?>
-			</ul>
-		</nav>
+<?php if ($letters && $rail === '') : ?>
+		<?php $nav(''); ?>
 <?php endif; ?>
 	</div>
+<?php endif; ?>
+<?php if ($rail !== '') : ?>
+	<div class="fsn-body">
+<?php if ($rail === 'left') : ?>
+		<?php $nav(' fsn-rail'); ?>
+<?php endif; ?>
+		<div class="fsn-main">
 <?php endif; ?>
 	<p class="fsn-empty" hidden><?= $e(Text::_('MOD_FISHIONARY_NONE')) ?></p>
 	<table class="fsn-table">
@@ -108,7 +166,7 @@ $gid     = static fn(string $letter): string => 'fsn' . $mid . '_letter_' . ($le
 	$parts = array();
 
 	foreach ($item['related'] as $r) {
-		$parts[] = ($links && $r['id'] !== null) ? '<a href="#' . $e($r['id']) . '">' . $e($r['text']) . '</a>' : $e($r['text']);
+		$parts[] = ($links && $r['id'] !== null) ? '<a class="fsn-ri" href="#' . $e($r['id']) . '">' . $e($r['text']) . '</a>' : '<span class="fsn-ri">' . $e($r['text']) . '</span>';
 	}
 
 	echo implode(', ', $parts);
@@ -119,4 +177,11 @@ $gid     = static fn(string $letter): string => 'fsn' . $mid . '_letter_' . ($le
 		</tbody>
 <?php endforeach; ?>
 	</table>
+<?php if ($rail !== '') : ?>
+		</div>
+<?php if ($rail === 'right') : ?>
+		<?php $nav(' fsn-rail'); ?>
+<?php endif; ?>
+	</div>
+<?php endif; ?>
 </div>

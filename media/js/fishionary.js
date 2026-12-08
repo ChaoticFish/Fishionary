@@ -1,11 +1,12 @@
 /*!
- * Fishionary 0.2.0 - search as you type, expandable definitions, related-term jumps.
+ * Fishionary 0.3.0 - search as you type, expandable definitions, related-term jumps.
  * @package    mod_fishionary
- * @version    0.2.0
+ * @version    0.3.0
  * @license    GNU General Public License version 2 or later
  *
  * The table is complete HTML from the server; this only adds behaviour.
- * Events (bubbling, on the .fsn root): fishionary:search {query, count}, fishionary:jump {id, term}.
+ * Events (bubbling, on the .fsn root): fishionary:search {query, count}, fishionary:jump {id, term},
+ * fishionary:export {format, count}.
  */
 (function () {
 	'use strict';
@@ -313,6 +314,155 @@
 			if (el && root.contains(el) && el.classList.contains('fsn-row')) {
 				jump(el);
 			}
+		}
+
+		// Export: CSV, JSON and Print of the entries on the page right now (all, or the search matches).
+		var xbox = root.querySelector('.fsn-export');
+
+		if (xbox) {
+			var xbtn = xbox.querySelector('.fsn-xbtn');
+			var xmenu = xbox.querySelector('.fsn-xmenu');
+			var xnote = xbox.querySelector('.fsn-xnote');
+			var file = root.getAttribute('data-fsn-file') || 'glossary';
+
+			xbox.hidden = false;
+
+			var shown = function () {
+				var list = root.classList.contains('fsn-searching') ? results.children : root.querySelectorAll('.fsn-row');
+
+				return [].slice.call(list);
+			};
+
+			var plain = function (el, sel) {
+				var n = el ? el.querySelector(sel) : null;
+
+				return n ? n.textContent.replace(/\s+/g, ' ').trim() : '';
+			};
+
+			var collect = function () {
+				var heads = [].map.call(root.querySelectorAll('.fsn-table thead th'), function (th) { return th.textContent.trim(); });
+				var fields = ['term'];
+
+				['meaning', 'definition', 'related'].forEach(function (f) {
+					if (root.querySelector('.fsn-' + (f === 'definition' ? 'def' : f === 'related' ? 'rel' : 'meaning'))) {
+						fields.push(f);
+					}
+				});
+
+				var data = shown().map(function (row) {
+					var def = row.querySelector('.fsn-def');
+					var full = def ? def.querySelector('.fsn-f') : null;
+
+					return {
+						term: plain(row, '.fsn-term'),
+						meaning: plain(row, '.fsn-meaning'),
+						definition: def ? (full || def).textContent.replace(/\s+/g, ' ').trim() : '',
+						related: [].map.call(row.querySelectorAll('.fsn-ri'), function (r) { return r.textContent.trim(); })
+					};
+				});
+
+				return { heads: heads, fields: fields, data: data };
+			};
+
+			var csvCell = function (v) {
+				v = String(v);
+
+				// A spreadsheet would run a cell that starts like a formula, so mark it as text.
+				if (/^[=@+\-\t\r]/.test(v) && !/^[+-]?\d[\d.,]*$/.test(v)) {
+					v = "'" + v;
+				}
+
+				return '"' + v.replace(/"/g, '""') + '"';
+			};
+
+			var save = function (name, type, content) {
+				var blob = new Blob([content], { type: type });
+				var url = URL.createObjectURL(blob);
+				var a = doc.createElement('a');
+
+				a.href = url;
+				a.download = name;
+				doc.body.appendChild(a);
+				a.click();
+				doc.body.removeChild(a);
+				window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+			};
+
+			var closeMenu = function (back) {
+				xmenu.hidden = true;
+				xbtn.setAttribute('aria-expanded', 'false');
+
+				if (back) {
+					xbtn.focus();
+				}
+			};
+
+			xbtn.addEventListener('click', function () {
+				var open = xmenu.hidden;
+
+				if (open) {
+					var n = shown().length;
+					var searching = root.classList.contains('fsn-searching');
+
+					xnote.textContent = (root.getAttribute(searching ? 'data-fsn-x-some' : 'data-fsn-x-all') || '{n}').replace('{n}', number(n));
+				}
+
+				xmenu.hidden = !open;
+				xbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			});
+
+			xmenu.addEventListener('click', function (ev) {
+				var b = ev.target.closest('[data-fsn-x]');
+
+				if (!b) {
+					return;
+				}
+
+				var kind = b.getAttribute('data-fsn-x');
+				var c = collect();
+
+				if (kind === 'csv') {
+					var lines = [c.heads.map(csvCell).join(',')];
+
+					c.data.forEach(function (d) {
+						lines.push(c.fields.map(function (f) { return csvCell(f === 'related' ? d.related.join('; ') : d[f]); }).join(','));
+					});
+
+					save(file + '.csv', 'text/csv;charset=utf-8', '\uFEFF' + lines.join('\r\n') + '\r\n');
+				} else if (kind === 'json') {
+					save(file + '.json', 'application/json;charset=utf-8', JSON.stringify(c.data.map(function (d) {
+						var o = {};
+
+						c.fields.forEach(function (f) { o[f] = d[f]; });
+
+						return o;
+					}), null, 2) + '\n');
+				} else {
+					closeMenu(false);
+					window.print();
+				}
+
+				root.dispatchEvent(new CustomEvent('fishionary:export', { bubbles: true, detail: { format: kind, count: c.data.length } }));
+			});
+
+			xbox.addEventListener('keydown', function (ev) {
+				if (ev.key === 'Escape' && !xmenu.hidden) {
+					ev.stopPropagation();
+					closeMenu(true);
+				}
+			});
+
+			xbox.addEventListener('focusout', function (ev) {
+				if (!xmenu.hidden && ev.relatedTarget && !xbox.contains(ev.relatedTarget)) {
+					closeMenu(false);
+				}
+			});
+
+			doc.addEventListener('click', function (ev) {
+				if (!xmenu.hidden && !xbox.contains(ev.target)) {
+					closeMenu(false);
+				}
+			});
 		}
 
 		if (input) {

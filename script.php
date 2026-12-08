@@ -8,7 +8,7 @@
  * the install zip; in the source it is empty, which skips the check.
  *
  * @package    mod_fishionary
- * @version    0.2.0
+ * @version    0.3.0
  * @copyright  (C) 2026 Chaotic Fish Design
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
