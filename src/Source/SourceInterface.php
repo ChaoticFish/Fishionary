@@ -2,7 +2,7 @@
 
 /**
  * @package    mod_fishionary
- * @version    0.3.0
+ * @version    0.4.0
  * @copyright  (C) 2026 Chaotic Fish Design
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */

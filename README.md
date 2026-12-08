@@ -10,11 +10,12 @@ A searchable glossary table for Joomla, built from one or more CSV or JSON files
 - Seven looks: **Corporate** (the default: flat, neutral, thin rules), **Classic** (the original teal look), and five that match SquidForm's: **Simple**, **Elegant**, **Chaotic**, **Civic** and **Friendly**. All follow the site's light or dark theme.
 - The letters can run across the top or down the left or right side.
 - An **Export** button (CSV, JSON, Print) that you can limit to an access level or switch off.
+- Optional **visitor choices**: a **View** button where visitors pick their own look, light or dark, and letter position, from the options you tick. Remembered in their browser.
 - CSV and JSON files, mixed freely.
 - Every entry has its own link (`#fsn1-ato`), so you can point someone straight at a term.
 - The full table is real HTML from the server, so it works without JavaScript (the search and More button need it).
 
-**Version 0.3.0 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
+**Version 0.4.0 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
 
 ## Install
 
@@ -102,6 +103,11 @@ CSV and JSON files can be listed together. All files are merged into one glossar
 | Link related terms | Yes | A related term that is also an entry becomes a link. |
 | Keep the search and letters in view | Yes | Sticky bar. Not used on screens narrower than 600 px. |
 | Distance from the top (px) | 0 | Raise it if your site has a fixed header that would cover the bar. |
+| Colour mode | Match the site | Match the site follows its light or dark theme (`data-bs-theme`). Light or Dark fixes the table to that mode whatever the page does. |
+| Hidden fish | Yes | A playful reply to a couple of search words when nothing matches. Off removes it. |
+| Let visitors choose (Visitor choices tab) | No | Adds the **View** button. See "Visitor choices" below. |
+| Looks / Colour modes / Letter positions a visitor may pick | all ticked | Checkboxes. Your own default is always offered too. |
+| Remember the visitor's choices | Yes | In their browser only; applies to every Fishionary on the site. |
 | Export button (Export tab) | Yes | Shows **Export** above the table. |
 | Who sees the Export button | Public | An access level. Only people in it see the button. |
 | Download file name | `glossary` | For the CSV and JSON downloads. |
@@ -158,6 +164,16 @@ In dark mode the look's own dark values apply from `[data-bs-theme="dark"] .fsn-
 
 **Letters go** sets the letter bar across the top (default) or as a column down the left or right side of the table. The search box and Export button stay on top. With **Keep the search and letters in view** on, the column stays in view while the table scrolls, and scrolls on its own if the window is too short to show all 26 letters. On screens narrower than 600 px it becomes a row above the table.
 
+## Visitor choices
+
+Switch on **Let visitors choose** (Visitor choices tab) and a **View** button appears next to Export. It opens a small menu with up to three groups: **Look** (a list), **Colours** (Match the site, Light, Dark) and **Letters** (across the top, down the left, down the right). Under the groups, **Reset to default** returns to your settings.
+
+- **You decide what is offered.** Tick the looks, colour modes and letter positions a visitor may pick. Your own Look, Colour mode and Letters settings are the starting point and are always offered, so Reset always has somewhere to go. A group with only your default left is not shown, and with nothing to choose the button does not appear.
+- **Match the site** follows the template's light or dark theme (`data-bs-theme`), as before. **Light** and **Dark** fix the table to that mode and paint its own background, so a dark table on a light page (or the reverse) is readable. They set the Bootstrap colour variables inside the table only. If your template styles links with a rule more specific than `a`, related-term links may keep the template's colour in a forced mode.
+- **Remembering.** With **Remember the visitor's choices** on, the choice is kept in the visitor's own browser (`localStorage`, key `fishionary:view`; nothing goes to the server) and applies to every Fishionary on the site, including other glossaries on the same page and other tabs. A saved choice that a given module does not offer is ignored by that module. Picking your default clears that part of the saved choice. Off means every page load starts from your defaults.
+- The saved choice is applied when the script loads, so with a non-default choice the table can show your default for a moment first.
+- Needs JavaScript; without it the table simply shows your defaults and the button stays hidden.
+
 ## Export
 
 The **Export** button opens a small menu: **Download CSV**, **Download JSON** and **Print**. A line in the menu says what will be exported: all the entries, or only the ones matching the current search.
@@ -195,12 +211,20 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 ## For developers
 
 - Everything uses the `fsn-` prefix: classes (`.fsn`, `.fsn-bar`, `.fsn-table`, `.fsn-row`, `.fsn-term`, `.fsn-hit`), custom properties (`--fsn-accent`, `--fsn-bg`, `--fsn-line`, `--fsn-top`, `--fsn-bar`) and data attributes (`data-fsn-*`).
-- Events (they bubble from the `.fsn` element): `fishionary:search` with `{query, count}`, `fishionary:jump` with `{id, term}` and `fishionary:export` with `{format, count}`.
+- Events (they bubble from the `.fsn` element): `fishionary:search` with `{query, count}`, `fishionary:jump` with `{id, term}` and `fishionary:export` with `{format, count}` and `fishionary:view` with `{look, mode, pos}` (a visitor changed the look, colour mode or letter position).
 - Anchors: each entry's row is `#fsn<moduleId>-<term>` (for example `#fsn123-ato`; a repeated term gets `-2`), each letter group is `#fsn<moduleId>_letter_A` (`_0` for numbers and symbols).
 - Where the entries come from is one interface: `Source\SourceInterface::load()`, chosen in `FishionaryHelper::source()`. `Source\FileSource` reads CSV and JSON. It returns plain arrays (term, meaning, definition, related), so a database source can implement the same interface without changing the table, script or styles. Planned, not built.
 - Size: a 1,000-entry glossary with a quarter of its definitions long is about 600 KB of HTML, about 80 KB once gzip is on (long definitions are written twice so the page works without JavaScript). Make sure gzip is on and turn on module caching.
 
 ## Changelog
+
+### 0.4.0 (beta, 2026-12-08)
+
+- **Visitor choices**: an optional **View** button where visitors pick their own look, colour mode (match the site, light, dark) and letter position (top, left, right). The admin ticks which alternatives are offered, sets the defaults, and can switch remembering off. Choices are kept in the visitor's browser and shared by every Fishionary on the site.
+- **Colour mode** setting: Match the site (as before), Light or Dark, fixed whatever the page does.
+- The letters now move between the bar and the side without a reload, so a side column can be chosen by the visitor.
+- **Hidden fish**: a tiny Easter egg in the search box (two words, only when nothing matches), switchable off.
+- Radio buttons and menus are sized for touch (24 px targets).
 
 ### 0.3.0 (beta, 2026-12-08)
 
@@ -243,6 +267,10 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 15. Set **Letters go** to left, then right: the column sits beside the table, stays in view while scrolling, and clicking a letter jumps to it. Narrow the window under 600 px: it becomes a row above the table.
 16. Export: search for a word, open **Export**, and check the line says it exports the matches. Download CSV and open it in Excel: accents are right and the header matches the table. Download JSON and add it back as a glossary file. Print preview shows no search box or buttons and no "More" buttons.
 17. Set **Who sees the Export button** to Registered: a logged-out visitor sees no button; a logged-in one does. Switch **Export button** off: nobody does.
+18. Switch on **Let visitors choose** with everything ticked. A **View** button appears beside Export. Pick another look, then Dark, then Letters on the left: each applies at once. Reload: the choices are still there. Open a second page with a Fishionary: it uses the same choices. **Reset to default** returns to your settings.
+19. Untick all but two looks, one colour mode and one letter position: the menu offers only those plus your own defaults. Untick everything: no View button.
+20. On a light template set **Colour mode** to Dark (and on a dark one, Light): the table is readable, links included. Set it back to Match the site: it follows the template again.
+21. Switch **Remember the visitor's choices** off: a choice works until the page reloads, then your defaults return. Type `fishionary` in the search box: a short joke instead of "No entries match". Switch **Hidden fish** off: the normal message returns.
 
 ## License
 

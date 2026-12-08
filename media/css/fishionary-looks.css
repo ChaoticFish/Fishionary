@@ -1,23 +1,23 @@
 /*!
- * Fishionary 0.3.0 looks (mod_fishionary). Prefix: fsn-
- * @version    0.3.0
+ * Fishionary 0.4.0 looks (mod_fishionary). Prefix: fsn-
+ * @version    0.4.0
  * @license    GNU General Public License version 2 or later
  *
  * Simple, Elegant, Chaotic, Civic and Friendly: the same five looks SquidForm has,
  * as token sets for the Fishionary table. Loaded after fishionary.css, only when
- * one of these looks is chosen. Dark versions follow data-bs-theme="dark".
+ * one of these looks is chosen. Dark versions follow data-bs-theme="dark" (or data-fsn-mode="dark" when the table is set to dark).
  */
 .fsn--simple{--fsn-accent:var(--bs-border-color,#dee2e6);--fsn-bar-line:var(--bs-border-color,#dee2e6);--fsn-flash:var(--bs-emphasis-color,#000);--fsn-group-bg:transparent;--fsn-head-bg:transparent;--fsn-hover:var(--bs-emphasis-color,#000);--fsn-key-hover-bg:var(--bs-secondary-bg,#e9ecef);--fsn-key-hover-ink:currentColor;--fsn-line:var(--bs-border-color,#dee2e6);--fsn-radius:.375rem}
 .fsn--simple .fsn-lt th{font-size:1.25rem}
 .fsn--elegant{--fsn-accent:#2f4b6e;--fsn-field-line:#767676;--fsn-flash:var(--fsn-accent);--fsn-focus:#2f4b6e;--fsn-font-head:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--fsn-group-bg:transparent;--fsn-head-bg:transparent;--fsn-head-rule:1px;--fsn-key-hover-bg:rgba(47,75,110,.1);--fsn-key-hover-ink:currentColor;--fsn-key-ink:var(--fsn-accent);--fsn-key-line:transparent;--fsn-muted:#5f6670;--fsn-pad-y:.7rem}
-[data-bs-theme="dark"] .fsn--elegant{--fsn-accent:#a9c3e3;--fsn-field-line:#8b929b;--fsn-focus:#a9c3e3;--fsn-key-hover-bg:rgba(169,195,227,.15);--fsn-muted:#b4bac2}
+[data-bs-theme="dark"] .fsn--elegant:not([data-fsn-mode="light"]),.fsn--elegant[data-fsn-mode="dark"]{--fsn-accent:#a9c3e3;--fsn-field-line:#8b929b;--fsn-focus:#a9c3e3;--fsn-key-hover-bg:rgba(169,195,227,.15);--fsn-muted:#b4bac2}
 .fsn--elegant .fsn-input{border-radius:0;border-width:0 0 1px}
 .fsn--elegant .fsn-lab{font-weight:500}
 .fsn--elegant .fsn-lt th{border-bottom:1px solid var(--fsn-accent);color:var(--fsn-accent);font-size:1.5rem;font-weight:400}
 .fsn--elegant .fsn-table thead th{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
 .fsn--elegant .fsn-term{font-weight:600}
 .fsn--chaotic{--fsn-accent:#721a82;--fsn-bar-line:#1f1f1c;--fsn-bg:#f8f0ea;--fsn-box-line:#1f1f1c;--fsn-box-shadow:#721a82;--fsn-bw:2px;--fsn-field-line:#1f1f1c;--fsn-flash:#f77605;--fsn-focus:#721a82;--fsn-font-head:Caveat,"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;--fsn-group-bg:#721a82;--fsn-group-ink:#fff;--fsn-head-bg:transparent;--fsn-head-rule:3px;--fsn-hit-bg:#fcd602;--fsn-hover:#f77605;--fsn-ink:#1f1f1c;--fsn-key-bg:#f77605;--fsn-key-hover-bg:#ff8a1f;--fsn-key-hover-ink:#1f1f1c;--fsn-key-ink:#1f1f1c;--fsn-key-line:#1f1f1c;--fsn-key-r:6px 10px 5px 9px;--fsn-line:rgba(31,31,28,.35);--fsn-muted:#5a5247;--fsn-radius:6px;--fsn-shadow:2px 2px 0 #721a82;background:var(--fsn-bg);border:2px solid var(--fsn-box-line);border-radius:6px 18px 8px 14px;box-shadow:7px 7px 0 var(--fsn-box-shadow);padding:1rem 1.25rem 1.25rem}
-[data-bs-theme="dark"] .fsn--chaotic{--fsn-accent:#e2a6ee;--fsn-bar-line:#f8f0ea;--fsn-bg:#2c2c2a;--fsn-box-line:#f8f0ea;--fsn-box-shadow:#f77605;--fsn-field-line:#f8f0ea;--fsn-focus:#fcd602;--fsn-group-bg:#e2a6ee;--fsn-group-ink:#1f1f1c;--fsn-ink:#f8f0ea;--fsn-key-line:#f8f0ea;--fsn-line:rgba(248,240,234,.35);--fsn-muted:#d8cfc6;--fsn-shadow:2px 2px 0 #f77605}
+[data-bs-theme="dark"] .fsn--chaotic:not([data-fsn-mode="light"]),.fsn--chaotic[data-fsn-mode="dark"]{--fsn-accent:#e2a6ee;--fsn-bar-line:#f8f0ea;--fsn-bg:#2c2c2a;--fsn-box-line:#f8f0ea;--fsn-box-shadow:#f77605;--fsn-field-line:#f8f0ea;--fsn-focus:#fcd602;--fsn-group-bg:#e2a6ee;--fsn-group-ink:#1f1f1c;--fsn-ink:#f8f0ea;--fsn-key-line:#f8f0ea;--fsn-line:rgba(248,240,234,.35);--fsn-muted:#d8cfc6;--fsn-shadow:2px 2px 0 #f77605}
 .fsn--chaotic .fsn-lab{font-family:var(--fsn-font-head);font-size:1.3rem}
 .fsn--chaotic .fsn-lt th{font-size:1.5rem}
 .fsn--chaotic .fsn-off{box-shadow:none}
@@ -25,13 +25,13 @@
 .fsn--chaotic .fsn-term{color:var(--fsn-accent);font-size:1.3em}
 .fsn--chaotic a.fsn-ri{color:var(--fsn-accent)}
 .fsn--civic{--fsn-accent:#005ea2;--fsn-bar-line:#1b1b1b;--fsn-bw:2px;--fsn-field-line:#1b1b1b;--fsn-flash:#005ea2;--fsn-focus:#2491ff;--fsn-group-bg:#e7f2f8;--fsn-group-ink:#1b1b1b;--fsn-head-bg:transparent;--fsn-head-rule:4px;--fsn-hover:#005ea2;--fsn-ink:#1b1b1b;--fsn-key-bg:transparent;--fsn-key-hover-bg:#005ea2;--fsn-key-hover-ink:#fff;--fsn-key-ink:#1b1b1b;--fsn-key-line:#1b1b1b;--fsn-key-r:4px;--fsn-line:#a9aeb1;--fsn-muted:#565c65;--fsn-pad-y:.7rem;--fsn-radius:0;--fsn-size:1.0625rem}
-[data-bs-theme="dark"] .fsn--civic{--fsn-accent:#73b3e7;--fsn-bar-line:#f0f0f0;--fsn-field-line:#f0f0f0;--fsn-flash:#73b3e7;--fsn-group-bg:rgba(115,179,231,.14);--fsn-group-ink:#f0f0f0;--fsn-hover:#73b3e7;--fsn-ink:#f0f0f0;--fsn-key-hover-bg:#73b3e7;--fsn-key-hover-ink:#1b1b1b;--fsn-key-ink:#f0f0f0;--fsn-key-line:#f0f0f0;--fsn-line:#565c65;--fsn-muted:#c6cace}
+[data-bs-theme="dark"] .fsn--civic:not([data-fsn-mode="light"]),.fsn--civic[data-fsn-mode="dark"]{--fsn-accent:#73b3e7;--fsn-bar-line:#f0f0f0;--fsn-field-line:#f0f0f0;--fsn-flash:#73b3e7;--fsn-group-bg:rgba(115,179,231,.14);--fsn-group-ink:#f0f0f0;--fsn-hover:#73b3e7;--fsn-ink:#f0f0f0;--fsn-key-hover-bg:#73b3e7;--fsn-key-hover-ink:#1b1b1b;--fsn-key-ink:#f0f0f0;--fsn-key-line:#f0f0f0;--fsn-line:#565c65;--fsn-muted:#c6cace}
 .fsn--civic .fsn-input{min-height:2.75rem}
 .fsn--civic .fsn-lab,.fsn--civic .fsn-term{font-weight:700}
 .fsn--civic .fsn-letters a,.fsn--civic .fsn-off{min-height:2.25rem;min-width:2.75rem;padding:.3rem .5rem}
 .fsn--civic .fsn-lt th{border-left:6px solid var(--fsn-accent)}
 .fsn--friendly{--fsn-accent:#0e7c86;--fsn-bar-line:transparent;--fsn-bw:1.5px;--fsn-field-line:#7a8791;--fsn-flash:#0e7c86;--fsn-focus:#0e7c86;--fsn-group-bg:rgba(14,124,134,.1);--fsn-group-ink:#0a5f66;--fsn-head-bg:transparent;--fsn-hover:#0e7c86;--fsn-key-bg:rgba(14,124,134,.1);--fsn-key-hover-bg:#0e7c86;--fsn-key-hover-ink:#fff;--fsn-key-line:#7a8791;--fsn-key-r:999px;--fsn-line:rgba(128,128,128,.28);--fsn-muted:#566069;--fsn-radius:12px}
-[data-bs-theme="dark"] .fsn--friendly{--fsn-accent:#5fd3dc;--fsn-field-line:#8d9aa3;--fsn-flash:#5fd3dc;--fsn-focus:#5fd3dc;--fsn-group-bg:rgba(95,211,220,.12);--fsn-group-ink:#8be2e8;--fsn-hover:#5fd3dc;--fsn-key-bg:rgba(95,211,220,.1);--fsn-key-hover-bg:#5fd3dc;--fsn-key-hover-ink:#0b2b2e;--fsn-key-line:#8d9aa3;--fsn-muted:#b9c3ca}
+[data-bs-theme="dark"] .fsn--friendly:not([data-fsn-mode="light"]),.fsn--friendly[data-fsn-mode="dark"]{--fsn-accent:#5fd3dc;--fsn-field-line:#8d9aa3;--fsn-flash:#5fd3dc;--fsn-focus:#5fd3dc;--fsn-group-bg:rgba(95,211,220,.12);--fsn-group-ink:#8be2e8;--fsn-hover:#5fd3dc;--fsn-key-bg:rgba(95,211,220,.1);--fsn-key-hover-bg:#5fd3dc;--fsn-key-hover-ink:#0b2b2e;--fsn-key-line:#8d9aa3;--fsn-muted:#b9c3ca}
 .fsn--friendly .fsn-input{border-radius:999px;padding:.5rem 1rem}
 .fsn--friendly .fsn-lab,.fsn--friendly .fsn-table thead th{font-weight:700}
 .fsn--friendly .fsn-lt th{font-weight:700}

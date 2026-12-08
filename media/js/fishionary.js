@@ -1,12 +1,12 @@
 /*!
- * Fishionary 0.3.0 - search as you type, expandable definitions, related-term jumps.
+ * Fishionary 0.4.0 - search as you type, expandable definitions, related-term jumps.
  * @package    mod_fishionary
- * @version    0.3.0
+ * @version    0.4.0
  * @license    GNU General Public License version 2 or later
  *
  * The table is complete HTML from the server; this only adds behaviour.
  * Events (bubbling, on the .fsn root): fishionary:search {query, count}, fishionary:jump {id, term},
- * fishionary:export {format, count}.
+ * fishionary:export {format, count}, fishionary:view {look, mode, pos} (a visitor changed the look, colour mode or letter position).
  */
 (function () {
 	'use strict';
@@ -30,6 +30,7 @@
 		var status = root.querySelector('.fsn-count');
 		var bar = root.querySelector('.fsn-bar');
 		var empty = root.querySelector('.fsn-empty');
+		var emptyText = empty ? empty.textContent : '';
 		var table = root.querySelector('.fsn-table');
 		var total = parseInt(root.getAttribute('data-fsn-total'), 10) || 0;
 		var rank = root.getAttribute('data-fsn-rank') !== '0';
@@ -273,6 +274,8 @@
 
 			if (empty) {
 				empty.hidden = hits.length > 0;
+				// A tiny Easter egg: only when nothing matched, and only if the admin left it on.
+				empty.textContent = (!hits.length && root.getAttribute('data-fsn-egg-' + q)) || emptyText;
 			}
 
 			setStatus(hits.length, true);
@@ -461,6 +464,217 @@
 			doc.addEventListener('click', function (ev) {
 				if (!xmenu.hidden && !xbox.contains(ev.target)) {
 					closeMenu(false);
+				}
+			});
+		}
+
+		// View: the visitor's own look, colour mode and letter position, when the admin allows it.
+		var vbox = root.querySelector('.fsn-view');
+
+		if (vbox) {
+			var LOOKS = ['corporate', 'classic', 'simple', 'elegant', 'chaotic', 'civic', 'friendly'];
+			var KEY = 'fishionary:view';
+			var vbtn = vbox.querySelector('.fsn-vbtn');
+			var vmenu = vbox.querySelector('.fsn-vmenu');
+			var remember = root.getAttribute('data-fsn-remember') !== '0';
+			var defaults = { look: 'corporate', mode: 'auto', pos: 'top' };
+			var view = {};
+
+			try {
+				var d = JSON.parse(root.getAttribute('data-fsn-view') || '{}');
+
+				['look', 'mode', 'pos'].forEach(function (k) {
+					if (typeof d[k] === 'string') {
+						defaults[k] = d[k];
+					}
+				});
+			} catch (e) { /* keep the built-in defaults */ }
+
+			var offered = function (k, v) {
+				if (typeof v !== 'string' || !/^[a-z]+$/.test(v)) {
+					return false;
+				}
+
+				return !!vmenu.querySelector(k === 'look' ? 'option[value="' + v + '"]' : 'input[data-fsn-v="' + k + '"][value="' + v + '"]') || v === defaults[k];
+			};
+
+			var readStore = function () {
+				try {
+					var o = JSON.parse(window.localStorage.getItem(KEY) || '{}');
+
+					return o && typeof o === 'object' ? o : {};
+				} catch (e) {
+					return {};
+				}
+			};
+
+			var writeStore = function (k, v) {
+				if (!remember) {
+					return;
+				}
+
+				try {
+					var o = readStore();
+
+					if (v === null) {
+						delete o[k];
+					} else {
+						o[k] = v;
+					}
+
+					window.localStorage.setItem(KEY, JSON.stringify(o));
+				} catch (e) { /* storage blocked: the choice still applies to this page */ }
+			};
+
+			var place = function (pos) {
+				var nav = root.querySelector('.fsn-letters');
+				var body = root.querySelector('.fsn-body');
+				var main = root.querySelector('.fsn-main');
+
+				if (!nav || !body || !main || !bar) {
+					return;
+				}
+
+				root.classList.remove('fsn--rail-left', 'fsn--rail-right');
+				nav.classList.remove('fsn-rail');
+
+				if (pos === 'left') {
+					body.insertBefore(nav, main);
+				} else if (pos === 'right') {
+					body.appendChild(nav);
+				} else {
+					bar.appendChild(nav);
+				}
+
+				if (pos !== 'top') {
+					nav.classList.add('fsn-rail');
+					root.classList.add('fsn--rail-' + pos);
+				}
+			};
+
+			var apply = function () {
+				LOOKS.forEach(function (l) { root.classList.remove('fsn--' + l); });
+				root.classList.add('fsn--' + view.look);
+
+				if (view.mode === 'auto') {
+					root.removeAttribute('data-fsn-mode');
+				} else {
+					root.setAttribute('data-fsn-mode', view.mode);
+				}
+
+				place(view.pos);
+
+				var sel = vmenu.querySelector('select[data-fsn-v="look"]');
+
+				if (sel) {
+					sel.value = view.look;
+				}
+
+				['mode', 'pos'].forEach(function (k) {
+					var r = vmenu.querySelector('input[data-fsn-v="' + k + '"][value="' + view[k] + '"]');
+
+					if (r) {
+						r.checked = true;
+					}
+				});
+
+				setBar();
+			};
+
+			var load = function () {
+				var saved = remember ? readStore() : {};
+
+				['look', 'mode', 'pos'].forEach(function (k) {
+					view[k] = offered(k, saved[k]) ? saved[k] : defaults[k];
+				});
+			};
+
+			var announce = function () {
+				root.dispatchEvent(new CustomEvent('fishionary:view', { bubbles: true, detail: { look: view.look, mode: view.mode, pos: view.pos } }));
+			};
+
+			vbox.hidden = false;
+			load();
+			apply();
+
+			var closeView = function (back) {
+				vmenu.hidden = true;
+				vbtn.setAttribute('aria-expanded', 'false');
+
+				if (back) {
+					vbtn.focus();
+				}
+			};
+
+			vbtn.addEventListener('click', function () {
+				var open = vmenu.hidden;
+
+				vmenu.hidden = !open;
+				vbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			});
+
+			vmenu.addEventListener('change', function (ev) {
+				var k = ev.target.getAttribute('data-fsn-v');
+
+				if (!k || !offered(k, ev.target.value)) {
+					return;
+				}
+
+				view[k] = ev.target.value;
+				writeStore(k, view[k] === defaults[k] ? null : view[k]);
+				apply();
+				announce();
+			});
+
+			vmenu.addEventListener('click', function (ev) {
+				if (!ev.target.closest('[data-fsn-v-reset]')) {
+					return;
+				}
+
+				['look', 'mode', 'pos'].forEach(function (k) {
+					view[k] = defaults[k];
+					writeStore(k, null);
+				});
+				apply();
+				announce();
+			});
+
+			vbox.addEventListener('keydown', function (ev) {
+				if (ev.key === 'Escape' && !vmenu.hidden) {
+					ev.stopPropagation();
+					closeView(true);
+				}
+			});
+
+			vbox.addEventListener('focusout', function (ev) {
+				if (!vmenu.hidden && ev.relatedTarget && !vbox.contains(ev.relatedTarget)) {
+					closeView(false);
+				}
+			});
+
+			doc.addEventListener('click', function (ev) {
+				if (!vmenu.hidden && !vbox.contains(ev.target)) {
+					closeView(false);
+				}
+			});
+
+			// Another glossary on this page, or another tab, changed the shared choice.
+			var follow = function () {
+				if (remember) {
+					load();
+					apply();
+				}
+			};
+
+			doc.addEventListener('fishionary:view', function (ev) {
+				if (ev.target !== root) {
+					follow();
+				}
+			});
+
+			window.addEventListener('storage', function (ev) {
+				if (ev.key === KEY) {
+					follow();
 				}
 			});
 		}
