@@ -2,7 +2,7 @@
 
 /**
  * @package    mod_fishionary
- * @version    0.1.0
+ * @version    0.2.0
  * @copyright  (C) 2026 Chaotic Fish Design
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
@@ -49,7 +49,7 @@ $counter = (int) $params->get('show_count', 1) === 1;
 $letters = (int) $params->get('show_letters', 1) === 1;
 $links   = (int) $params->get('link_related', 1) === 1;
 $style   = ($sticky && $offset > 0) ? ' style="--fsn-top:' . $offset . 'px"' : '';
-$classes = 'fsn' . ($sticky ? ' fsn--sticky' : '');
+$classes = 'fsn' . ($params->get('look', 'corporate') === 'classic' ? ' fsn--classic' : '') . ($sticky ? ' fsn--sticky' : '');
 $gid     = static fn(string $letter): string => 'fsn' . $mid . '_letter_' . ($letter === '#' ? '0' : $letter);
 ?>
 <div class="<?= $classes ?>" id="fsn<?= $mid ?>" data-fsn data-fsn-total="<?= $total ?>" data-fsn-rank="<?= (int) $params->get('rank', 1) ?>" data-fsn-highlight="<?= (int) $params->get('highlight', 1) ?>" data-fsn-all="<?= $e(Text::_('MOD_FISHIONARY_COUNT_ALL')) ?>" data-fsn-one="<?= $e(Text::_('MOD_FISHIONARY_COUNT_ONE')) ?>" data-fsn-some="<?= $e(Text::_('MOD_FISHIONARY_COUNT_SOME')) ?>" data-fsn-none="<?= $e(Text::_('MOD_FISHIONARY_NONE')) ?>" data-fsn-more="<?= $e(Text::_('MOD_FISHIONARY_MORE')) ?>" data-fsn-less="<?= $e(Text::_('MOD_FISHIONARY_LESS')) ?>"<?= $style ?>>

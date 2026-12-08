@@ -154,6 +154,12 @@ ok(strpos($html, 'data-fsn-cut') !== false && strpos($html, 'class="fsn-more"') 
 ok(substr_count($html, 'data-fsn-cut') === 1, 'only the long one is cut');
 $html = fsn_render(array('csv_files' => 'files/a.csv', 'show_search' => 0, 'show_letters' => 0, 'sticky' => 0, 'link_related' => 0), $site);
 ok(strpos($html, 'fsn-input') === false && strpos($html, 'fsn-letters') === false && strpos($html, 'fsn--sticky') === false && strpos($html, '<a href="#fsn1-rmf">') === false, 'switches turn parts off');
+$html = fsn_render(array('csv_files' => 'files/a.csv'), $site);
+ok(strpos($html, 'class="fsn fsn--sticky"') !== false && strpos($html, 'fsn--classic') === false, 'corporate is the default look (no extra class)');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => 'classic'), $site);
+ok(strpos($html, 'class="fsn fsn--classic fsn--sticky"') !== false, 'classic look adds its class');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => 'bogus'), $site);
+ok(strpos($html, 'fsn--classic') === false, 'unknown look falls back to corporate');
 $html = fsn_render(array('csv_files' => 'files/a.csv', 'sticky_offset' => 40), $site);
 ok(strpos($html, 'style="--fsn-top:40px"') !== false, 'sticky offset');
 $html = fsn_render(array('csv_files' => 'files/missing.csv'), $site, 1, true);

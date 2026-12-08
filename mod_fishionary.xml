@@ -6,7 +6,7 @@
 	<copyright>(C) 2026 Chaotic Fish Design</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorUrl>https://chaoticfishdesign.com</authorUrl>
-	<version>0.1.0</version>
+	<version>0.2.0</version>
 	<description>MOD_FISHIONARY_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Fishionary</namespace>
 	<scriptfile>script.php</scriptfile>
@@ -31,6 +31,10 @@
 				<field name="related_split" type="list" label="MOD_FISHIONARY_FIELD_SPLIT" description="MOD_FISHIONARY_FIELD_SPLIT_DESC" default="semi" validate="options">
 					<option value="semi">MOD_FISHIONARY_SPLIT_SEMI</option>
 					<option value="comma">MOD_FISHIONARY_SPLIT_COMMA</option>
+				</field>
+				<field name="look" type="list" label="MOD_FISHIONARY_FIELD_LOOK" description="MOD_FISHIONARY_FIELD_LOOK_DESC" default="corporate" validate="options">
+					<option value="corporate">MOD_FISHIONARY_LOOK_CORPORATE</option>
+					<option value="classic">MOD_FISHIONARY_LOOK_CLASSIC</option>
 				</field>
 				<field name="char_limit" type="number" label="MOD_FISHIONARY_FIELD_LIMIT" description="MOD_FISHIONARY_FIELD_LIMIT_DESC" default="200" min="0" step="10" filter="integer" />
 				<field name="show_search" type="radio" label="MOD_FISHIONARY_FIELD_SEARCH" description="MOD_FISHIONARY_FIELD_SEARCH_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">

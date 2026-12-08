@@ -7,14 +7,15 @@ A searchable glossary table for Joomla, built from one or more CSV files. Part o
 - A simple table: the term in bold, then whichever of Meaning, Definition and Related terms your file has.
 - Long definitions are cut at a limit you set and expand in place with **More**.
 - Related terms that are also entries become links that jump to them.
+- Two looks: **Corporate** (the default: flat, neutral, thin rules, follows the site's light or dark theme) and **Classic** (the original teal look).
 - Every entry has its own link (`#fsn1-ato`), so you can point someone straight at a term.
 - The full table is real HTML from the server, so it works without JavaScript (the search and More button need it).
 
-**Version 0.1.0 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
+**Version 0.2.0 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
 
 ## Install
 
-1. Download `mod_fishionary-0.1.0.zip`.
+1. Download `mod_fishionary-0.2.0.zip`.
 2. System → Install → Extensions → upload the zip.
 3. Put your CSV file in the site's `files` folder (or anywhere inside the site folder).
 4. Content → Site Modules → New → **Fishionary**. Set **CSV files**, pick a position (or leave the position empty and load it from an article, see below), and publish.
@@ -66,6 +67,7 @@ All files are merged into one glossary. Each file is matched by its own header n
 | Setting | Default | What it does |
 |---|---|---|
 | CSV files | `files/glossary.csv` | One path per line; `*` allowed. |
+| Look | Corporate | Corporate or Classic (teal). See "Looks" below. |
 | Related terms are separated by | Semicolons or `\|` | Add commas only if your file uses them. |
 | Definition length limit | 200 | Longer definitions are cut near this many characters and get a **More** button. 0 never cuts. A definition only slightly over the limit (under 20 characters over) stays whole. |
 | Search box | Yes | Filter as you type. |
@@ -78,6 +80,37 @@ All files are merged into one glossary. Each file is matched by its own header n
 | Distance from the top (px) | 0 | Raise it if your site has a fixed header that would cover the bar. |
 
 Joomla's own module settings apply as usual: **Access** (who sees it), **Position**, **Pages**, and **Caching** (worth turning on for a long glossary).
+
+## Looks
+
+**Corporate** (default) is flat and restrained: your template's own type, thin grey rules, a light grey header band, square corners (2 px), a navy accent used only for the header rule and the letter buttons' hover, a soft yellow for search hits, and a thin accent bar at the left of the row under the pointer. Nothing is tinted behind text, so links keep their contrast. It reads the site's Bootstrap colours, so a dark theme (`data-bs-theme="dark"`) gives a dark table with no extra CSS.
+
+**Classic** is the original look: teal letter buttons and group bars, rounder corners, bright yellow hits.
+
+### Overriding the look
+
+Both looks are made of custom properties on the `.fsn` wrapper, so a few lines in the site's CSS restyle the whole table without touching the module. For example, to use a company blue:
+
+```css
+.fsn{--fsn-accent:#005a9c;--fsn-radius:0}
+```
+
+| Property | What it colours |
+|---|---|
+| `--fsn-accent` | the rule under the table header and the letter buttons' hover fill (white text sits on it, so keep it dark) |
+| `--fsn-bg` | the page behind the sticky bar and the search box |
+| `--fsn-line` | row rules, the sticky bar's bottom rule and the letter buttons' outline |
+| `--fsn-field-line` | the search box outline (keep at least 3:1 against `--fsn-bg`) |
+| `--fsn-head-bg` | the table header band |
+| `--fsn-group-bg`, `--fsn-group-ink` | the A, B, C... group bars |
+| `--fsn-hover` | the bar at the left of the row under the pointer (`transparent` turns it off) |
+| `--fsn-flash` | the lines around an entry you jumped to (default: the accent) |
+| `--fsn-hit-bg` | the highlighter behind search hits (text stays black) |
+| `--fsn-key-bg`, `--fsn-key-ink`, `--fsn-key-line` | the letter buttons at rest |
+| `--fsn-key-hover-bg`, `--fsn-key-hover-ink` | the letter buttons on hover |
+| `--fsn-focus` | the keyboard focus ring (default: the text colour) |
+| `--fsn-radius` | the corner radius of the search box and letter buttons |
+| `--fsn-muted` | the entry count |
 
 ## Using it inside an article
 
@@ -113,6 +146,14 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 
 ## Changelog
 
+### 0.2.0 (beta, 2026-12-04)
+
+- New **Look** setting. **Corporate** is the new default: flat and neutral, with thin rules, a grey header band, square corners, a navy accent, a quieter highlight and a hover bar, and it follows the site's light or dark theme. **Classic** keeps the 0.1.0 teal look.
+- The stylesheet is now one structure driven by `--fsn-*` custom properties (listed in the README), so a site can restyle it with a few lines of its own CSS.
+- The keyboard focus ring uses the text colour in Corporate (clear in light and dark), and the entry count uses the theme's muted text colour.
+- An entry you jump to is now marked with two thin lines and a bar at its left edge (in both looks) instead of a yellow tint, so link colours never lose contrast.
+- A letter group that has no entries is greyed without the dashed outline.
+
 ### 0.1.0 (beta, 2026-12-04)
 
 - First release: table from one or more CSV files, search as you type, best matches first, highlighted words, jump-to-letter bar, expandable long definitions, related-term links, per-entry links, install check for missing files.
@@ -127,8 +168,8 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 6. Add a second CSV with the same headers and list both paths: entries merge into one A to Z list.
 7. Save the CSV from Excel as "CSV" and as "CSV UTF-8": accents look right in both.
 8. Put the module in an article with `{loadmoduleid N}` and set the article to Registered: a logged-out visitor cannot see it. Add the `.htaccess` file and check the CSV address gives "forbidden".
-9. Turn each setting off in turn: the matching part disappears and nothing else breaks.
-10. View on a phone: the rows stack with labels, and nothing scrolls sideways.
+9. Turn each setting off in turn: the matching part disappears and nothing else breaks. Switch **Look** between Corporate and Classic and reload.
+10. On a Bootstrap 5.3 site, switch the theme to dark: the Corporate table goes dark with readable text, rules and hover. View on a phone: the rows stack with labels, and nothing scrolls sideways.
 11. Tab through: search box, letters, More buttons and related links all show a visible focus ring.
 12. Point CSV files at a missing path: a Super User sees a note, other visitors see nothing.
 
