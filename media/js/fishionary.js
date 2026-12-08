@@ -1,0 +1,395 @@
+/*!
+ * Fishionary 0.1.0 - search as you type, expandable definitions, related-term jumps.
+ * @package    mod_fishionary
+ * @version    0.1.0
+ * @license    GNU General Public License version 2 or later
+ *
+ * The table is complete HTML from the server; this only adds behaviour.
+ * Events (bubbling, on the .fsn root): fishionary:search {query, count}, fishionary:jump {id, term}.
+ */
+(function () {
+	'use strict';
+
+	var doc = document;
+
+	/** Lower case, accents removed. NFD keeps the length of precomposed letters, so match positions line up. */
+	function fold(s) {
+		return (s.normalize ? s.normalize('NFD').replace(/[̀-ͯ]/g, '') : s).toLowerCase();
+	}
+
+	function init(root) {
+		if (root.fsnReady) {
+			return;
+		}
+
+		root.fsnReady = true;
+		root.classList.add('fsn-js');
+
+		var input = root.querySelector('.fsn-input');
+		var status = root.querySelector('.fsn-count');
+		var bar = root.querySelector('.fsn-bar');
+		var empty = root.querySelector('.fsn-empty');
+		var table = root.querySelector('.fsn-table');
+		var total = parseInt(root.getAttribute('data-fsn-total'), 10) || 0;
+		var rank = root.getAttribute('data-fsn-rank') !== '0';
+		var highlight = root.getAttribute('data-fsn-highlight') !== '0';
+		var text = {
+			all: root.getAttribute('data-fsn-all') || '{n}',
+			one: root.getAttribute('data-fsn-one') || '{n}',
+			some: root.getAttribute('data-fsn-some') || '{n} / {total}',
+			none: root.getAttribute('data-fsn-none') || '',
+			more: root.getAttribute('data-fsn-more') || 'More',
+			less: root.getAttribute('data-fsn-less') || 'Less'
+		};
+
+		var results = doc.createElement('tbody');
+		results.className = 'fsn-results';
+		table.appendChild(results);
+
+		var rows = [].map.call(root.querySelectorAll('.fsn-row'), function (el, i) {
+			var parts = [];
+			var targets = [];
+
+			[].forEach.call(el.children, function (cell) {
+				var full = cell.querySelector('.fsn-f');
+
+				if (full) {
+					parts.push(full.textContent);
+					targets.push(cell.querySelector('.fsn-s'), full);
+				} else {
+					parts.push(cell.textContent);
+					targets.push(cell);
+				}
+			});
+
+			return {
+				el: el,
+				i: i,
+				home: el.parentNode,
+				term: fold(el.querySelector('.fsn-term').textContent),
+				hay: fold(parts.join(' \n ')),
+				targets: targets,
+				orig: targets.map(function (t) { return t.innerHTML; }),
+				cut: el.querySelector('[data-fsn-cut]'),
+				score: 0
+			};
+		});
+
+		var marked = [];
+		var auto = [];
+		var moved = false;
+		var timer = 0;
+		var lastQuery = '';
+
+		function number(n) {
+			return n.toLocaleString ? n.toLocaleString() : String(n);
+		}
+
+		function setStatus(n, searching) {
+			if (!status) {
+				return;
+			}
+
+			var msg = !searching ? (total === 1 ? text.one : text.all) : (n === 0 ? text.none : (n === 1 && total === 1 ? text.one : text.some));
+			status.textContent = msg.replace('{n}', number(searching ? n : total)).replace('{total}', number(total));
+		}
+
+		function setOpen(cell, open) {
+			var btn = cell.querySelector('.fsn-more');
+
+			cell.classList.toggle('fsn-open', open);
+
+			if (btn) {
+				btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+				btn.firstChild.nodeValue = open ? text.less : text.more;
+			}
+		}
+
+		function restore() {
+			if (!moved) {
+				return;
+			}
+
+			rows.forEach(function (r) {
+				r.home.appendChild(r.el);
+			});
+
+			moved = false;
+		}
+
+		function clearMarks() {
+			marked.forEach(function (r) {
+				r.targets.forEach(function (t, k) {
+					t.innerHTML = r.orig[k];
+				});
+			});
+
+			marked = [];
+		}
+
+		function markNode(node, words) {
+			var original = node.nodeValue;
+			var folded = fold(original);
+
+			if (folded.length !== original.length) {
+				return;
+			}
+
+			var spans = [];
+
+			words.forEach(function (w) {
+				var at = folded.indexOf(w);
+
+				while (at > -1) {
+					spans.push([at, at + w.length]);
+					at = folded.indexOf(w, at + w.length);
+				}
+			});
+
+			if (!spans.length) {
+				return;
+			}
+
+			spans.sort(function (a, b) { return a[0] - b[0]; });
+
+			var merged = [spans[0]];
+
+			spans.slice(1).forEach(function (s) {
+				var last = merged[merged.length - 1];
+
+				if (s[0] <= last[1]) {
+					last[1] = Math.max(last[1], s[1]);
+				} else {
+					merged.push(s);
+				}
+			});
+
+			var frag = doc.createDocumentFragment();
+			var pos = 0;
+
+			merged.forEach(function (s) {
+				if (s[0] > pos) {
+					frag.appendChild(doc.createTextNode(original.slice(pos, s[0])));
+				}
+
+				var mark = doc.createElement('mark');
+				mark.className = 'fsn-hit';
+				mark.textContent = original.slice(s[0], s[1]);
+				frag.appendChild(mark);
+				pos = s[1];
+			});
+
+			if (pos < original.length) {
+				frag.appendChild(doc.createTextNode(original.slice(pos)));
+			}
+
+			node.parentNode.replaceChild(frag, node);
+		}
+
+		function markRow(r, words) {
+			r.targets.forEach(function (t) {
+				var walker = doc.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+				var nodes = [];
+
+				while (walker.nextNode()) {
+					nodes.push(walker.currentNode);
+				}
+
+				nodes.forEach(function (n) { markNode(n, words); });
+			});
+
+			marked.push(r);
+		}
+
+		function score(r, q) {
+			if (r.term === q) {
+				return 0;
+			}
+
+			if (r.term.indexOf(q) === 0) {
+				return 1;
+			}
+
+			return r.term.indexOf(q) > -1 ? 2 : 3;
+		}
+
+		function run() {
+			var q = input ? fold(input.value.trim()).replace(/\s+/g, ' ') : '';
+
+			clearMarks();
+
+			auto.forEach(function (c) { setOpen(c, false); });
+			auto = [];
+
+			if (!q) {
+				restore();
+				root.classList.remove('fsn-searching');
+
+				if (empty) {
+					empty.hidden = true;
+				}
+
+				setStatus(total, false);
+
+				if (lastQuery) {
+					root.dispatchEvent(new CustomEvent('fishionary:search', { bubbles: true, detail: { query: '', count: total } }));
+				}
+
+				lastQuery = '';
+
+				return;
+			}
+
+			var words = q.split(' ');
+			var hits = rows.filter(function (r) {
+				return words.every(function (w) { return r.hay.indexOf(w) > -1; });
+			});
+
+			restore();
+
+			hits.forEach(function (r) { r.score = rank ? score(r, q) : 0; });
+			hits.sort(function (a, b) { return a.score - b.score || a.i - b.i; });
+			hits.forEach(function (r) { results.appendChild(r.el); });
+
+			moved = hits.length > 0;
+			root.classList.add('fsn-searching');
+
+			if (highlight) {
+				hits.forEach(function (r) {
+					markRow(r, words);
+
+					if (r.cut) {
+						var s = r.cut.querySelector('.fsn-s').querySelectorAll('mark').length;
+						var f = r.cut.querySelector('.fsn-f').querySelectorAll('mark').length;
+
+						if (f > s) {
+							setOpen(r.cut, true);
+							auto.push(r.cut);
+						}
+					}
+				});
+			}
+
+			if (empty) {
+				empty.hidden = hits.length > 0;
+			}
+
+			setStatus(hits.length, true);
+			lastQuery = q;
+			root.dispatchEvent(new CustomEvent('fishionary:search', { bubbles: true, detail: { query: q, count: hits.length } }));
+		}
+
+		function setBar() {
+			root.style.setProperty('--fsn-bar', (bar && root.classList.contains('fsn--sticky') ? bar.offsetHeight : 0) + 'px');
+		}
+
+		function flash(el) {
+			el.classList.add('fsn-flash');
+			window.setTimeout(function () { el.classList.remove('fsn-flash'); }, 2500);
+		}
+
+		function jump(el) {
+			if (input && input.value) {
+				input.value = '';
+				run();
+			}
+
+			el.scrollIntoView({ block: 'start' });
+			flash(el);
+			root.dispatchEvent(new CustomEvent('fishionary:jump', { bubbles: true, detail: { id: el.id, term: el.querySelector('.fsn-term').textContent } }));
+		}
+
+		function fromHash() {
+			var id = '';
+
+			try {
+				id = decodeURIComponent(location.hash.slice(1));
+			} catch (e) {
+				return;
+			}
+
+			var el = id ? doc.getElementById(id) : null;
+
+			if (el && root.contains(el) && el.classList.contains('fsn-row')) {
+				jump(el);
+			}
+		}
+
+		if (input) {
+			input.addEventListener('input', function () {
+				window.clearTimeout(timer);
+				timer = window.setTimeout(run, 100);
+			});
+
+			input.addEventListener('keydown', function (ev) {
+				if (ev.key === 'Escape' && input.value) {
+					input.value = '';
+					run();
+				}
+			});
+		}
+
+		root.addEventListener('click', function (ev) {
+			var more = ev.target.closest('.fsn-more');
+
+			if (more) {
+				var cell = more.closest('[data-fsn-cut]');
+				var open = !cell.classList.contains('fsn-open');
+
+				auto = auto.filter(function (c) { return c !== cell; });
+				setOpen(cell, open);
+
+				return;
+			}
+
+			var letter = ev.target.closest('.fsn-letters a');
+
+			if (letter && input && input.value) {
+				// Clear the search first so the group is on the page when the browser follows the link.
+				input.value = '';
+				run();
+
+				return;
+			}
+
+			var link = ev.target.closest('.fsn-rel a');
+
+			if (link && link.hash.length > 1 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && ev.button === 0) {
+				var target = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
+
+				if (target && root.contains(target)) {
+					ev.preventDefault();
+
+					if (window.history && history.pushState) {
+						history.pushState(null, '', link.hash);
+					}
+
+					jump(target);
+				}
+			}
+		});
+
+		window.addEventListener('hashchange', fromHash);
+		window.addEventListener('resize', setBar);
+
+		if (window.ResizeObserver && bar) {
+			new ResizeObserver(setBar).observe(bar);
+		}
+
+		setBar();
+
+		if (location.hash) {
+			fromHash();
+		}
+	}
+
+	function start() {
+		[].forEach.call(doc.querySelectorAll('[data-fsn]'), init);
+	}
+
+	if (doc.readyState === 'loading') {
+		doc.addEventListener('DOMContentLoaded', start);
+	} else {
+		start();
+	}
+})();

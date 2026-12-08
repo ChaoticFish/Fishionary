@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="module" client="site" method="upgrade">
+	<name>MOD_FISHIONARY</name>
+	<author>Chaotic Fish Design</author>
+	<creationDate>2026-12</creationDate>
+	<copyright>(C) 2026 Chaotic Fish Design</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<authorUrl>https://chaoticfishdesign.com</authorUrl>
+	<version>0.1.0</version>
+	<description>MOD_FISHIONARY_XML_DESCRIPTION</description>
+	<namespace path="src">ChaoticFishDesign\Module\Fishionary</namespace>
+	<scriptfile>script.php</scriptfile>
+	<files>
+		<folder module="mod_fishionary">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+	</files>
+	<media destination="mod_fishionary" folder="media">
+		<folder>css</folder>
+		<folder>js</folder>
+		<filename>joomla.asset.json</filename>
+	</media>
+	<languages>
+		<language tag="en-GB">language/en-GB/mod_fishionary.ini</language>
+		<language tag="en-GB">language/en-GB/mod_fishionary.sys.ini</language>
+	</languages>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="csv_files" type="textarea" label="MOD_FISHIONARY_FIELD_FILES" description="MOD_FISHIONARY_FIELD_FILES_DESC" rows="4" default="files/glossary.csv" required="true" />
+				<field name="related_split" type="list" label="MOD_FISHIONARY_FIELD_SPLIT" description="MOD_FISHIONARY_FIELD_SPLIT_DESC" default="semi" validate="options">
+					<option value="semi">MOD_FISHIONARY_SPLIT_SEMI</option>
+					<option value="comma">MOD_FISHIONARY_SPLIT_COMMA</option>
+				</field>
+				<field name="char_limit" type="number" label="MOD_FISHIONARY_FIELD_LIMIT" description="MOD_FISHIONARY_FIELD_LIMIT_DESC" default="200" min="0" step="10" filter="integer" />
+				<field name="show_search" type="radio" label="MOD_FISHIONARY_FIELD_SEARCH" description="MOD_FISHIONARY_FIELD_SEARCH_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="rank" type="radio" label="MOD_FISHIONARY_FIELD_RANK" description="MOD_FISHIONARY_FIELD_RANK_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer" showon="show_search:1">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="highlight" type="radio" label="MOD_FISHIONARY_FIELD_HIGHLIGHT" description="MOD_FISHIONARY_FIELD_HIGHLIGHT_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer" showon="show_search:1">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="show_count" type="radio" label="MOD_FISHIONARY_FIELD_COUNT" description="MOD_FISHIONARY_FIELD_COUNT_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="show_letters" type="radio" label="MOD_FISHIONARY_FIELD_LETTERS" description="MOD_FISHIONARY_FIELD_LETTERS_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="link_related" type="radio" label="MOD_FISHIONARY_FIELD_LINKS" description="MOD_FISHIONARY_FIELD_LINKS_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="sticky" type="radio" label="MOD_FISHIONARY_FIELD_STICKY" description="MOD_FISHIONARY_FIELD_STICKY_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="sticky_offset" type="number" label="MOD_FISHIONARY_FIELD_OFFSET" description="MOD_FISHIONARY_FIELD_OFFSET_DESC" default="0" min="0" max="400" step="1" filter="integer" showon="sticky:1" />
+			</fieldset>
+		</fields>
+	</config>
+	<updateservers>
+		<server type="collection" name="Chaotic Fish Design" priority="1">https://chaoticfishdesign.com/updates/cfd.xml</server>
+	</updateservers>
+</extension>

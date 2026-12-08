@@ -1,0 +1,12 @@
+<?php
+/** Usage: php make_page.php OUT.html SITEROOT "csv lines" '{"param":value}' [min] */
+require __DIR__ . '/harness.php';
+[$self, $out, $root, $files, $json, $min] = array_pad($argv, 6, '');
+$params = array_merge(array('csv_files' => $files), json_decode($json ?: '{}', true));
+$body = fsn_render($params, $root, 1, true);
+$dir = dirname(__DIR__) . '/media';
+$css = file_get_contents($dir . ($min ? '/css/fishionary.min.css' : '/css/fishionary.css'));
+$js  = file_get_contents($dir . ($min ? '/js/fishionary.min.js' : '/js/fishionary.js'));
+$shell = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fishionary test</title><style>body{font-family:system-ui,sans-serif;margin:0 auto;max-width:64rem;padding:1rem 1rem 60vh;--bs-body-bg:#fff} .fixed{background:#333;color:#fff;height:0}</style><style>' . $css . '</style></head><body><h1>Glossary</h1><p>Intro paragraph above the module so the bar can stick.</p>' . $body . '<script>' . $js . '</script></body></html>';
+file_put_contents($out, $shell);
+echo strlen($shell), " bytes\n";

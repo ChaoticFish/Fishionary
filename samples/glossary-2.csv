@@ -1,0 +1,11 @@
+Acronym,Meaning,Definition,Related terms
+VPN,Virtual Private Network,An encrypted tunnel between a device and a private network over the public internet.,TLS
+LAN,Local Area Network,A network that covers one building or site.,WAN
+WAN,Wide Area Network,A network that links sites across cities or countries.,LAN; VPN
+SLA,Service Level Agreement,A written promise about how well and how fast a service will be delivered and what happens if it is not.,RTO
+KPI,Key Performance Indicator,A number chosen to show whether something is going as planned.,
+CSV,Comma-Separated Values,A plain text table where each line is a row and commas separate the columns.,
+UTF-8,Unicode Transformation Format 8-bit,The usual way to store text from any language in a file.,CSV
+Écran,Display (French),An example of an accented entry: it sorts and jumps under E.,
+Ångström,Unit of length,An example of an entry that begins with an accented letter.,
+(U),Unclassified,An example of an entry that starts with a symbol: it is placed by the first letter or digit.,

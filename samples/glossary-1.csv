@@ -1,0 +1,20 @@
+Acronym,Meaning,Definition,Related terms
+API,Application Programming Interface,A set of rules that lets one program ask another program for data or for an action.,REST; SDK
+ATO,Authority to Operate,Formal permission for a system to run after its security risks have been reviewed and accepted by the person responsible for them.,RMF; POA&M
+RMF,Risk Management Framework,A structured process for choosing security controls for a system and checking that they work.,ATO; STIG
+POA&M,Plan of Action and Milestones,A tracked list of known weaknesses in a system with who will fix each one and by when.,ATO
+RTO,Recovery Time Objective,The longest a service can be down before the interruption causes unacceptable harm.,RPO; BCP
+RPO,Recovery Point Objective,The most data (measured in time) that can be lost when a system is restored from backup.,RTO; BCP
+BCP,Business Continuity Plan,"A written plan for keeping essential work going during and after a disruption. This is a deliberately long definition so that the character limit cuts it and the More button appears, showing how a longer entry opens in place without pushing the rest of the table around, and how a search for a word near the end opens it automatically.",RTO; RPO; DRP
+DRP,Disaster Recovery Plan,The part of continuity planning that covers getting systems and data back after a major failure.,BCP; RTO
+DNS,Domain Name System,The phone book of the internet: it turns a name like example.org into the numeric address a computer connects to.,DHCP
+DHCP,Dynamic Host Configuration Protocol,The service that hands an address and network settings to a device when it joins a network.,DNS
+STIG,Security Technical Implementation Guide,A detailed checklist for configuring a specific product so that it meets a security baseline.,RMF
+SDK,Software Development Kit,A bundle of tools and libraries for building software for a particular platform.,API
+REST,Representational State Transfer,A common style of web API in which each address stands for a thing and standard web requests act on it.,API; HTTP
+HTTP,Hypertext Transfer Protocol,The set of rules browsers and servers use to exchange web pages and data.,REST; TLS
+TLS,Transport Layer Security,The encryption that protects a connection between a browser and a website (the padlock).,HTTP
+SSO,Single Sign-On,Logging in once to reach several systems without being asked again for each one.,2FA
+2FA,Two-Factor Authentication,Proving who you are with two different kinds of evidence such as a password and a code from a phone.,SSO; MFA
+MFA,Multi-Factor Authentication,Proving who you are with two or more different kinds of evidence. Two-factor is the most common form.,2FA
+5G,Fifth-generation mobile network,The current generation of mobile networks with faster speeds and lower delay than 4G.,

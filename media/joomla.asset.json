@@ -1,0 +1,22 @@
+{
+	"$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+	"name": "mod_fishionary",
+	"version": "0.1.0",
+	"description": "Fishionary glossary module assets",
+	"license": "GPL-2.0-or-later",
+	"assets": [
+		{
+			"name": "mod_fishionary",
+			"type": "style",
+			"uri": "mod_fishionary/fishionary.min.css"
+		},
+		{
+			"name": "mod_fishionary",
+			"type": "script",
+			"uri": "mod_fishionary/fishionary.min.js",
+			"attributes": {
+				"defer": true
+			}
+		}
+	]
+}

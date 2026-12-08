@@ -1,0 +1,5 @@
+Term,Definition
+Bandwidth,How much data a connection can carry in a given time.
+Cache,A nearby copy of data kept so it can be fetched faster next time.
+Latency,The delay between asking for something and starting to get it.
+Throughput,The amount of data that actually gets through in a given time.
