@@ -2,7 +2,7 @@
 
 /**
  * @package    mod_fishionary
- * @version    0.4.0
+ * @version    0.5.0
  * @copyright  (C) 2026 Chaotic Fish Design
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
@@ -79,7 +79,9 @@ $choices   = static function ($raw, array $all, string $default) use ($allowView
 $lookChoices = $choices($params->get('view_looks', array()), $allLooks, $look);
 $modeChoices = $choices($params->get('view_modes', array()), $allModes, $mode);
 $posChoices  = $letters ? $choices($params->get('view_letters', array()), $allPos, $pos) : array('top');
-$canView     = $allowView && (count($lookChoices) > 1 || count($modeChoices) > 1 || count($posChoices) > 1);
+$striped     = (int) $params->get('striped', 0) === 1;
+$stripeChoice = $allowView && (int) $params->get('view_stripes', 1) === 1;
+$canView     = $allowView && (count($lookChoices) > 1 || count($modeChoices) > 1 || count($posChoices) > 1 || $stripeChoice);
 
 // Corporate and Classic live in the main stylesheet; the other looks load their own file, only when one can be shown.
 if (array_diff($canView ? $lookChoices : array($look), array('corporate', 'classic'))) {
@@ -100,10 +102,11 @@ $canExport = (int) $params->get('show_export', 1) === 1 && in_array((int) $param
 $fileName  = trim((string) preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $params->get('export_name', 'glossary')), '-');
 $fileName  = $fileName === '' ? 'glossary' : $fileName;
 
-$classes = 'fsn fsn--' . $look . ($sticky ? ' fsn--sticky' : '') . ($rail !== '' ? ' fsn--rail-' . $rail : '');
+$classes = 'fsn fsn--' . $look . ($sticky ? ' fsn--sticky' : '') . ($rail !== '' ? ' fsn--rail-' . $rail : '')
+	. ($striped ? ' fsn--striped' : '') . ((int) $params->get('row_highlight', 1) === 1 ? ' fsn--hl' : '');
 $modeAttr = $mode === 'auto' ? '' : ' data-fsn-mode="' . $mode . '"';
 $viewAttr = $canView
-	? ' data-fsn-view="' . $e(json_encode(array('look' => $look, 'mode' => $mode, 'pos' => $pos))) . '" data-fsn-remember="' . ((int) $params->get('view_remember', 1) === 1 ? 1 : 0) . '"'
+	? ' data-fsn-view="' . $e(json_encode(array('look' => $look, 'mode' => $mode, 'pos' => $pos, 'stripes' => $striped ? 'on' : 'off'))) . '" data-fsn-remember="' . ((int) $params->get('view_remember', 1) === 1 ? 1 : 0) . '"'
 	: '';
 // The letters sit in a side wrapper when they start on a side, or when a visitor may move them there.
 $sideWrap = $letters && ($rail !== '' || count($posChoices) > 1);
@@ -176,6 +179,12 @@ $exportData = $canExport
 					</fieldset>
 <?php endif; ?>
 <?php endforeach; ?>
+<?php if ($stripeChoice) : ?>
+					<fieldset class="fsn-vset">
+						<legend><?= $e(Text::_('MOD_FISHIONARY_VIEW_ROWS')) ?></legend>
+						<label><input type="checkbox" value="on" data-fsn-v="stripes"<?= $striped ? ' checked' : '' ?>> <?= $e(Text::_('MOD_FISHIONARY_VIEW_STRIPES')) ?></label>
+					</fieldset>
+<?php endif; ?>
 					<button type="button" data-fsn-v-reset><?= $e(Text::_('MOD_FISHIONARY_VIEW_RESET')) ?></button>
 				</div>
 			</div>

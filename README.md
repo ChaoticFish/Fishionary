@@ -10,12 +10,13 @@ A searchable glossary table for Joomla, built from one or more CSV or JSON files
 - Seven looks: **Corporate** (the default: flat, neutral, thin rules), **Classic** (the original teal look), and five that match SquidForm's: **Simple**, **Elegant**, **Chaotic**, **Civic** and **Friendly**. All follow the site's light or dark theme.
 - The letters can run across the top or down the left or right side.
 - An **Export** button (CSV, JSON, Print) that you can limit to an access level or switch off.
+- Optional **striped rows**, and a soft **row highlight** (an accent bar on the left that fades in, with a faint tint) for the row under the mouse or holding keyboard focus.
 - Optional **visitor choices**: a **View** button where visitors pick their own look, light or dark, and letter position, from the options you tick. Remembered in their browser.
 - CSV and JSON files, mixed freely.
 - Every entry has its own link (`#fsn1-ato`), so you can point someone straight at a term.
 - The full table is real HTML from the server, so it works without JavaScript (the search and More button need it).
 
-**Version 0.4.0 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
+**Version 0.5.0 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
 
 ## Install
 
@@ -104,9 +105,12 @@ CSV and JSON files can be listed together. All files are merged into one glossar
 | Keep the search and letters in view | Yes | Sticky bar. Not used on screens narrower than 600 px. |
 | Distance from the top (px) | 0 | Raise it if your site has a fixed header that would cover the bar. |
 | Colour mode | Match the site | Match the site follows its light or dark theme (`data-bs-theme`). Light or Dark fixes the table to that mode whatever the page does. |
+| Striped rows | No | Every other entry gets a very faint grey band, restarting under each letter. |
+| Row highlight | Yes | The row under the mouse or holding keyboard focus gets a 4 px accent bar on its left edge and a faint tint, fading in over a quarter of a second (no fade for visitors who ask their device to reduce motion). Off removes it; the marker on a row you jump to stays. |
 | Hidden fish | Yes | A playful reply to a couple of search words when nothing matches. Off removes it. |
 | Let visitors choose (Visitor choices tab) | No | Adds the **View** button. See "Visitor choices" below. |
 | Looks / Colour modes / Letter positions a visitor may pick | all ticked | Checkboxes. Your own default is always offered too. |
+| Let visitors turn striping on or off | Yes | Adds a **Striped rows** checkbox to the View menu (only when **Let visitors choose** is on). |
 | Remember the visitor's choices | Yes | In their browser only; applies to every Fishionary on the site. |
 | Export button (Export tab) | Yes | Shows **Export** above the table. |
 | Who sees the Export button | Public | An access level. Only people in it see the button. |
@@ -166,7 +170,7 @@ In dark mode the look's own dark values apply from `[data-bs-theme="dark"] .fsn-
 
 ## Visitor choices
 
-Switch on **Let visitors choose** (Visitor choices tab) and a **View** button appears next to Export. It opens a small menu with up to three groups: **Look** (a list), **Colours** (Match the site, Light, Dark) and **Letters** (across the top, down the left, down the right). Under the groups, **Reset to default** returns to your settings.
+Switch on **Let visitors choose** (Visitor choices tab) and a **View** button appears next to Export. It opens a small menu with up to four groups: **Look** (a list), **Colours** (Match the site, Light, Dark), **Letters** (across the top, down the left, down the right) and **Rows** (a Striped rows checkbox). Under the groups, **Reset to default** returns to your settings.
 
 - **You decide what is offered.** Tick the looks, colour modes and letter positions a visitor may pick. Your own Look, Colour mode and Letters settings are the starting point and are always offered, so Reset always has somewhere to go. A group with only your default left is not shown, and with nothing to choose the button does not appear.
 - **Match the site** follows the template's light or dark theme (`data-bs-theme`), as before. **Light** and **Dark** fix the table to that mode and paint its own background, so a dark table on a light page (or the reverse) is readable. They set the Bootstrap colour variables inside the table only. If your template styles links with a rule more specific than `a`, related-term links may keep the template's colour in a forced mode.
@@ -211,12 +215,19 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 ## For developers
 
 - Everything uses the `fsn-` prefix: classes (`.fsn`, `.fsn-bar`, `.fsn-table`, `.fsn-row`, `.fsn-term`, `.fsn-hit`), custom properties (`--fsn-accent`, `--fsn-bg`, `--fsn-line`, `--fsn-top`, `--fsn-bar`) and data attributes (`data-fsn-*`).
-- Events (they bubble from the `.fsn` element): `fishionary:search` with `{query, count}`, `fishionary:jump` with `{id, term}` and `fishionary:export` with `{format, count}` and `fishionary:view` with `{look, mode, pos}` (a visitor changed the look, colour mode or letter position).
+- Events (they bubble from the `.fsn` element): `fishionary:search` with `{query, count}`, `fishionary:jump` with `{id, term}` and `fishionary:export` with `{format, count}` and `fishionary:view` with `{look, mode, pos, stripes}` (a visitor changed the look, colour mode or letter position).
 - Anchors: each entry's row is `#fsn<moduleId>-<term>` (for example `#fsn123-ato`; a repeated term gets `-2`), each letter group is `#fsn<moduleId>_letter_A` (`_0` for numbers and symbols).
 - Where the entries come from is one interface: `Source\SourceInterface::load()`, chosen in `FishionaryHelper::source()`. `Source\FileSource` reads CSV and JSON. It returns plain arrays (term, meaning, definition, related), so a database source can implement the same interface without changing the table, script or styles. Planned, not built.
 - Size: a 1,000-entry glossary with a quarter of its definitions long is about 600 KB of HTML, about 80 KB once gzip is on (long definitions are written twice so the page works without JavaScript). Make sure gzip is on and turn on module caching.
 
 ## Changelog
+
+### 0.5.0 (beta, 2026-12-08)
+
+- **Striped rows** setting (off by default), and a **Striped rows** checkbox in the View menu when visitors may choose. The stripe is a faint neutral grey (`--fsn-stripe`) that works on light and dark, restarting under each letter and from the first result while searching.
+- **Row highlight** setting (on by default): the row under the mouse, or holding keyboard focus, gets a 4 px accent bar and a faint tint (`--fsn-hl-bg`) that fade in over 0.25 s. The fade is skipped when the visitor's device asks to reduce motion. The row you jump to keeps its own marker, now with the same bar and a soft fade, and works even with the highlight off.
+- The Classic look now shows the accent bar on hover too (it had none before).
+- With stripes or the highlight on, related-term links are nudged about 18% toward the text colour (`--fsn-link`) so they keep 4.5:1 contrast on the tint. Set `--fsn-link` yourself to change it.
 
 ### 0.4.0 (beta, 2026-12-08)
 
@@ -271,6 +282,9 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 19. Untick all but two looks, one colour mode and one letter position: the menu offers only those plus your own defaults. Untick everything: no View button.
 20. On a light template set **Colour mode** to Dark (and on a dark one, Light): the table is readable, links included. Set it back to Match the site: it follows the template again.
 21. Switch **Remember the visitor's choices** off: a choice works until the page reloads, then your defaults return. Type `fishionary` in the search box: a short joke instead of "No entries match". Switch **Hidden fish** off: the normal message returns.
+22. Switch **Striped rows** on: alternate entries are banded, restarting under each letter. Search for a letter: the results are banded from the first row. Switch **Let visitors choose** on: the View menu has a **Striped rows** checkbox that works and is remembered.
+23. Move the mouse over rows: a bar fades in on the left with a faint tint. Tab onto a related term: the same on that row. Click a related term: the row you land on gets the bar. Switch **Row highlight** off: hover and focus do nothing, but the landing marker stays. In your system settings turn on "reduce motion": the effects appear without fading.
+24. With stripes on, check related-term links in the real template (light and dark) are still easy to read; if not, set `--fsn-link`.
 
 ## License
 

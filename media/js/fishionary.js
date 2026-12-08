@@ -1,12 +1,12 @@
 /*!
- * Fishionary 0.4.0 - search as you type, expandable definitions, related-term jumps.
+ * Fishionary 0.5.0 - search as you type, expandable definitions, related-term jumps.
  * @package    mod_fishionary
- * @version    0.4.0
+ * @version    0.5.0
  * @license    GNU General Public License version 2 or later
  *
  * The table is complete HTML from the server; this only adds behaviour.
  * Events (bubbling, on the .fsn root): fishionary:search {query, count}, fishionary:jump {id, term},
- * fishionary:export {format, count}, fishionary:view {look, mode, pos} (a visitor changed the look, colour mode or letter position).
+ * fishionary:export {format, count}, fishionary:view {look, mode, pos, stripes} (a visitor changed the look, colour mode or letter position).
  */
 (function () {
 	'use strict';
@@ -477,13 +477,13 @@
 			var vbtn = vbox.querySelector('.fsn-vbtn');
 			var vmenu = vbox.querySelector('.fsn-vmenu');
 			var remember = root.getAttribute('data-fsn-remember') !== '0';
-			var defaults = { look: 'corporate', mode: 'auto', pos: 'top' };
+			var defaults = { look: 'corporate', mode: 'auto', pos: 'top', stripes: 'off' };
 			var view = {};
 
 			try {
 				var d = JSON.parse(root.getAttribute('data-fsn-view') || '{}');
 
-				['look', 'mode', 'pos'].forEach(function (k) {
+				['look', 'mode', 'pos', 'stripes'].forEach(function (k) {
 					if (typeof d[k] === 'string') {
 						defaults[k] = d[k];
 					}
@@ -493,6 +493,10 @@
 			var offered = function (k, v) {
 				if (typeof v !== 'string' || !/^[a-z]+$/.test(v)) {
 					return false;
+				}
+
+				if (k === 'stripes') {
+					return (v === 'on' || v === 'off') && !!vmenu.querySelector('input[data-fsn-v="stripes"]');
 				}
 
 				return !!vmenu.querySelector(k === 'look' ? 'option[value="' + v + '"]' : 'input[data-fsn-v="' + k + '"][value="' + v + '"]') || v === defaults[k];
@@ -563,6 +567,13 @@
 				}
 
 				place(view.pos);
+				root.classList.toggle('fsn--striped', view.stripes === 'on');
+
+				var chk = vmenu.querySelector('input[data-fsn-v="stripes"]');
+
+				if (chk) {
+					chk.checked = view.stripes === 'on';
+				}
 
 				var sel = vmenu.querySelector('select[data-fsn-v="look"]');
 
@@ -584,13 +595,13 @@
 			var load = function () {
 				var saved = remember ? readStore() : {};
 
-				['look', 'mode', 'pos'].forEach(function (k) {
+				['look', 'mode', 'pos', 'stripes'].forEach(function (k) {
 					view[k] = offered(k, saved[k]) ? saved[k] : defaults[k];
 				});
 			};
 
 			var announce = function () {
-				root.dispatchEvent(new CustomEvent('fishionary:view', { bubbles: true, detail: { look: view.look, mode: view.mode, pos: view.pos } }));
+				root.dispatchEvent(new CustomEvent('fishionary:view', { bubbles: true, detail: { look: view.look, mode: view.mode, pos: view.pos, stripes: view.stripes } }));
 			};
 
 			vbox.hidden = false;
@@ -615,12 +626,13 @@
 
 			vmenu.addEventListener('change', function (ev) {
 				var k = ev.target.getAttribute('data-fsn-v');
+				var val = k === 'stripes' ? (ev.target.checked ? 'on' : 'off') : ev.target.value;
 
-				if (!k || !offered(k, ev.target.value)) {
+				if (!k || !offered(k, val)) {
 					return;
 				}
 
-				view[k] = ev.target.value;
+				view[k] = val;
 				writeStore(k, view[k] === defaults[k] ? null : view[k]);
 				apply();
 				announce();
@@ -631,7 +643,7 @@
 					return;
 				}
 
-				['look', 'mode', 'pos'].forEach(function (k) {
+				['look', 'mode', 'pos', 'stripes'].forEach(function (k) {
 					view[k] = defaults[k];
 					writeStore(k, null);
 				});

@@ -1,6 +1,6 @@
 /*!
- * Fishionary 0.4.0 (mod_fishionary). Prefix: fsn-
- * @version    0.4.0
+ * Fishionary 0.5.0 (mod_fishionary). Prefix: fsn-
+ * @version    0.5.0
  * @license    GNU General Public License version 2 or later
  *
  * One structure, seven looks. Every colour, line and corner below comes from a
@@ -9,8 +9,8 @@
  * Friendly are in fishionary-looks.css, loaded only when one of them is chosen.
  * To restyle, override the properties on .fsn.fsn--<look> in your own CSS; the rules need no edits.
  */
-.fsn{--fsn-accent:#1f3a5f;--fsn-bar-line:var(--fsn-line);--fsn-bg:var(--bs-body-bg,#fff);--fsn-bw:1px;--fsn-field-line:#6b7280;--fsn-flash:var(--fsn-accent);--fsn-focus:currentColor;--fsn-group-bg:var(--bs-secondary-bg,#e9ecef);--fsn-group-ink:currentColor;--fsn-head-bg:var(--bs-tertiary-bg,#f1f3f5);--fsn-head-rule:2px;--fsn-hit-bg:#ffe58f;--fsn-hover:var(--fsn-accent);--fsn-key-bg:transparent;--fsn-key-hover-bg:var(--fsn-accent);--fsn-key-hover-ink:#fff;--fsn-key-ink:currentColor;--fsn-key-line:var(--fsn-line);--fsn-key-r:var(--fsn-radius);--fsn-line:rgba(128,128,128,.4);--fsn-muted:var(--bs-secondary-color,#5c636a);--fsn-pad-y:.5rem;--fsn-radius:2px;--fsn-shadow:none;color:var(--fsn-ink,inherit);font-size:var(--fsn-size,1em);margin:0 0 1rem}
-.fsn--classic{--fsn-accent:#087a85;--fsn-bar-line:transparent;--fsn-field-line:var(--fsn-line);--fsn-focus:var(--fsn-accent);--fsn-group-bg:var(--fsn-accent);--fsn-group-ink:#fff;--fsn-head-bg:transparent;--fsn-hit-bg:#fcd602;--fsn-hover:transparent;--fsn-key-bg:var(--fsn-accent);--fsn-key-hover-bg:#065a63;--fsn-key-ink:#fff;--fsn-key-line:var(--fsn-accent);--fsn-radius:.375rem}
+.fsn{--fsn-accent:#1f3a5f;--fsn-bar-line:var(--fsn-line);--fsn-bg:var(--bs-body-bg,#fff);--fsn-bw:1px;--fsn-field-line:#6b7280;--fsn-flash:var(--fsn-accent);--fsn-focus:currentColor;--fsn-group-bg:var(--bs-secondary-bg,#e9ecef);--fsn-group-ink:currentColor;--fsn-head-bg:var(--bs-tertiary-bg,#f1f3f5);--fsn-head-rule:2px;--fsn-hit-bg:#ffe58f;--fsn-hl-bg:rgba(127,127,127,.11);--fsn-hover:var(--fsn-accent);--fsn-key-bg:transparent;--fsn-key-hover-bg:var(--fsn-accent);--fsn-key-hover-ink:#fff;--fsn-key-ink:currentColor;--fsn-key-line:var(--fsn-line);--fsn-key-r:var(--fsn-radius);--fsn-line:rgba(128,128,128,.4);--fsn-link:color-mix(in srgb,var(--bs-link-color,#0d6efd) 82%,currentcolor);--fsn-muted:var(--bs-secondary-color,#5c636a);--fsn-pad-y:.5rem;--fsn-radius:2px;--fsn-shadow:none;--fsn-stripe:rgba(127,127,127,.07);color:var(--fsn-ink,inherit);font-size:var(--fsn-size,1em);margin:0 0 1rem}
+.fsn--classic{--fsn-accent:#087a85;--fsn-bar-line:transparent;--fsn-field-line:var(--fsn-line);--fsn-focus:var(--fsn-accent);--fsn-group-bg:var(--fsn-accent);--fsn-group-ink:#fff;--fsn-head-bg:transparent;--fsn-hit-bg:#fcd602;--fsn-hover:var(--fsn-accent);--fsn-key-bg:var(--fsn-accent);--fsn-key-hover-bg:#065a63;--fsn-key-ink:#fff;--fsn-key-line:var(--fsn-accent);--fsn-radius:.375rem}
 [data-bs-theme="dark"] .fsn--corporate:not([data-fsn-mode="light"]),.fsn--corporate[data-fsn-mode="dark"]{--fsn-accent:#3f6fa8}
 .fsn[data-fsn-mode="dark"]{--bs-body-bg:#212529;--bs-body-color:#dee2e6;--bs-border-color:#495057;--bs-emphasis-color:#fff;--bs-link-color:#6ea8fe;--bs-secondary-bg:#343a40;--bs-secondary-color:rgba(222,226,230,.75);--bs-tertiary-bg:#2b3035;color-scheme:dark}
 .fsn[data-fsn-mode="light"]{--bs-body-bg:#fff;--bs-body-color:#212529;--bs-border-color:#dee2e6;--bs-emphasis-color:#000;--bs-link-color:#0a58ca;--bs-secondary-bg:#e9ecef;--bs-secondary-color:rgba(33,37,41,.75);--bs-tertiary-bg:#f8f9fa;color-scheme:light}
@@ -67,12 +67,25 @@
 .fsn-js [data-fsn-cut].fsn-open .fsn-f{display:inline}
 .fsn-js [data-fsn-cut].fsn-open .fsn-s{display:none}
 .fsn-hit{background:var(--fsn-hit-bg);border-radius:.15em;color:#000;padding:0 .1em}
-.fsn-row.fsn-flash>*{box-shadow:inset 0 -2px 0 var(--fsn-flash),inset 0 2px 0 var(--fsn-flash)}
-.fsn-row.fsn-flash>:first-child{box-shadow:inset 0 -2px 0 var(--fsn-flash),inset 0 2px 0 var(--fsn-flash),inset 4px 0 0 var(--fsn-flash)}
+.fsn--striped :where(.fsn-grp) .fsn-row:nth-child(odd)>*,.fsn--striped :where(.fsn-results) .fsn-row:nth-child(even)>*{background-color:var(--fsn-stripe)}
+:where(.fsn--striped,.fsn--hl) a.fsn-ri{color:var(--fsn-link)}
+.fsn--hl .fsn-row>:first-child{box-shadow:inset 0 0 0 var(--fsn-hover)}
+.fsn--hl .fsn-row:focus-within>*{background-color:var(--fsn-hl-bg)}
+.fsn--hl .fsn-row:focus-within>:first-child{box-shadow:inset 4px 0 0 var(--fsn-hover)}
+.fsn .fsn-row.fsn-flash>*{background-color:var(--fsn-hl-bg);box-shadow:inset 0 -2px 0 var(--fsn-flash),inset 0 2px 0 var(--fsn-flash)}
+.fsn .fsn-row.fsn-flash>:first-child{box-shadow:inset 0 -2px 0 var(--fsn-flash),inset 0 2px 0 var(--fsn-flash),inset 4px 0 0 var(--fsn-flash)}
 .fsn-empty{font-weight:600;margin:1rem 0}
 @media (hover: hover) {
-	.fsn-row:hover > :first-child {
-		box-shadow: inset 3px 0 0 var(--fsn-hover);
+	.fsn--hl .fsn-row:hover > * {
+		background-color: var(--fsn-hl-bg);
+	}
+	.fsn--hl .fsn-row:hover > :first-child {
+		box-shadow: inset 4px 0 0 var(--fsn-hover);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.fsn-row > * {
+		transition: background-color .25s ease, box-shadow .25s ease;
 	}
 }
 @media (max-width: 599px) {

@@ -6,7 +6,7 @@
 	<copyright>(C) 2026 Chaotic Fish Design</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorUrl>https://chaoticfishdesign.com</authorUrl>
-	<version>0.4.0</version>
+	<version>0.5.0</version>
 	<description>MOD_FISHIONARY_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Fishionary</namespace>
 	<scriptfile>script.php</scriptfile>
@@ -81,6 +81,14 @@
 					<option value="1">JYES</option>
 				</field>
 				<field name="sticky_offset" type="number" label="MOD_FISHIONARY_FIELD_OFFSET" description="MOD_FISHIONARY_FIELD_OFFSET_DESC" default="0" min="0" max="400" step="1" filter="integer" showon="sticky:1" />
+				<field name="striped" type="radio" label="MOD_FISHIONARY_FIELD_STRIPED" description="MOD_FISHIONARY_FIELD_STRIPED_DESC" layout="joomla.form.field.radio.switcher" default="0" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="row_highlight" type="radio" label="MOD_FISHIONARY_FIELD_HL" description="MOD_FISHIONARY_FIELD_HL_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
 				<field name="easter_egg" type="radio" label="MOD_FISHIONARY_FIELD_EGG" description="MOD_FISHIONARY_FIELD_EGG_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer" showon="show_search:1">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
@@ -109,6 +117,10 @@
 					<option value="top">MOD_FISHIONARY_POS_TOP</option>
 					<option value="left">MOD_FISHIONARY_POS_LEFT</option>
 					<option value="right">MOD_FISHIONARY_POS_RIGHT</option>
+				</field>
+				<field name="view_stripes" type="radio" label="MOD_FISHIONARY_FIELD_VIEW_STRIPES" description="MOD_FISHIONARY_FIELD_VIEW_STRIPES_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer" showon="allow_view:1">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
 				</field>
 				<field name="view_remember" type="radio" label="MOD_FISHIONARY_FIELD_VIEW_REMEMBER" description="MOD_FISHIONARY_FIELD_VIEW_REMEMBER_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer" showon="allow_view:1">
 					<option value="0">JNO</option>
