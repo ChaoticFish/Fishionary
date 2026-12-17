@@ -1,7 +1,7 @@
 /*!
- * Fishionary 0.5.1 - search as you type, expandable definitions, related-term jumps.
+ * Fishionary 0.5.2 - search as you type, expandable definitions, related-term jumps.
  * @package    mod_fishionary
- * @version    0.5.1
+ * @version    0.5.2
  * @license    GNU General Public License version 2 or later
  *
  * The table is complete HTML from the server; this only adds behaviour.

@@ -2,7 +2,7 @@
 
 /**
  * @package    mod_fishionary
- * @version    0.5.1
+ * @version    0.5.2
  * @copyright  (C) 2026 Chaotic Fish Design
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
@@ -37,7 +37,9 @@ if (empty($g['groups'])) {
 }
 
 $wa = $app->getDocument()->getWebAssetManager();
-$wa->useStyle('mod_fishionary')->useScript('mod_fishionary');
+// Registered here, not only in joomla.asset.json, so the module still draws if Joomla has not read that file.
+$wa->registerAndUseStyle('mod_fishionary', 'mod_fishionary/fishionary.min.css', array('version' => '0.5.2'));
+$wa->registerAndUseScript('mod_fishionary', 'mod_fishionary/fishionary.min.js', array('version' => '0.5.2'), array('defer' => true));
 
 $mid     = (int) $module->id;
 $cols    = $g['cols'];
@@ -85,7 +87,7 @@ $canView     = $allowView && (count($lookChoices) > 1 || count($modeChoices) > 1
 
 // Corporate and Classic live in the main stylesheet; the other looks load their own file, only when one can be shown.
 if (array_diff($canView ? $lookChoices : array($look), array('corporate', 'classic'))) {
-	$wa->useStyle('mod_fishionary.looks');
+	$wa->registerAndUseStyle('mod_fishionary.looks', 'mod_fishionary/fishionary-looks.min.css', array('version' => '0.5.2'), array(), array('mod_fishionary'));
 }
 
 $rail = $pos === 'top' ? '' : $pos;

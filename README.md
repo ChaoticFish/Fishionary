@@ -16,7 +16,7 @@ A searchable glossary table for Joomla, built from one or more CSV or JSON files
 - Every entry has its own link (`#fsn1-ato`), so you can point someone straight at a term.
 - The full table is real HTML from the server, so it works without JavaScript (the search and More button need it).
 
-**Version 0.5.1 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
+**Version 0.5.2 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
 
 ## Install
 
@@ -221,6 +221,10 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 - Size: a 1,000-entry glossary with a quarter of its definitions long is about 600 KB of HTML, about 80 KB once gzip is on (long definitions are written twice so the page works without JavaScript). Make sure gzip is on and turn on module caching.
 
 ## Changelog
+
+### 0.5.2 (beta, 2026-12-10)
+
+- **Fix: the module crashed the page on a real site** with "There is no mod_fishionary asset of a style type in the registry". The template now registers its own stylesheet and script, so it no longer depends on Joomla reading `joomla.asset.json`. Found with the 0.5.1 error box.
 
 ### 0.5.1 (beta, 2026-12-10)
 

@@ -61,6 +61,16 @@ namespace {
 			return $this;
 		}
 
+		public function registerAndUseStyle($n, $uri = '', $o = array(), $at = array(), $d = array())
+		{
+			return $this->useStyle($n);
+		}
+
+		public function registerAndUseScript($n, $uri = '', $o = array(), $at = array(), $d = array())
+		{
+			return $this->useScript($n);
+		}
+
 		public function useScript($n)
 		{
 			$this->used[] = 'script:' . $n;
