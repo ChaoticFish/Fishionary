@@ -1,7 +1,7 @@
 /*!
- * Fishionary 0.5.2 - search as you type, expandable definitions, related-term jumps.
+ * Fishionary 0.6.0 - search as you type, expandable definitions, related-term jumps.
  * @package    mod_fishionary
- * @version    0.5.2
+ * @version    0.6.0
  * @license    GNU General Public License version 2 or later
  *
  * The table is complete HTML from the server; this only adds behaviour.
@@ -472,7 +472,10 @@
 		var vbox = root.querySelector('.fsn-view');
 
 		if (vbox) {
-			var LOOKS = ['corporate', 'classic', 'simple', 'elegant', 'chaotic', 'civic', 'friendly'];
+			var LOOKS = ['corporate', 'classic', 'simple', 'elegant', 'cleanchaos', 'appropriatechaos', 'civic', 'friendly', 'chaotic'];
+			// Old names still load a look: chaotic (0.1.0 to 0.5.x) and chaos both mean Clean Chaos.
+			var ALIAS = { chaotic: 'cleanchaos', chaos: 'cleanchaos' };
+			var canon = function (k, v) { return k === 'look' && typeof v === 'string' && ALIAS[v] ? ALIAS[v] : v; };
 			var KEY = 'fishionary:view';
 			var vbtn = vbox.querySelector('.fsn-vbtn');
 			var vmenu = vbox.querySelector('.fsn-vmenu');
@@ -485,7 +488,7 @@
 
 				['look', 'mode', 'pos', 'stripes'].forEach(function (k) {
 					if (typeof d[k] === 'string') {
-						defaults[k] = d[k];
+						defaults[k] = canon(k, d[k]);
 					}
 				});
 			} catch (e) { /* keep the built-in defaults */ }
@@ -560,6 +563,11 @@
 				LOOKS.forEach(function (l) { root.classList.remove('fsn--' + l); });
 				root.classList.add('fsn--' + view.look);
 
+				// Clean Chaos also keeps its old class so any CSS written for fsn--chaotic still applies.
+				if (view.look === 'cleanchaos') {
+					root.classList.add('fsn--chaotic');
+				}
+
 				if (view.mode === 'auto') {
 					root.removeAttribute('data-fsn-mode');
 				} else {
@@ -596,7 +604,9 @@
 				var saved = remember ? readStore() : {};
 
 				['look', 'mode', 'pos', 'stripes'].forEach(function (k) {
-					view[k] = offered(k, saved[k]) ? saved[k] : defaults[k];
+					var sv = canon(k, saved[k]);
+
+					view[k] = offered(k, sv) ? sv : defaults[k];
 				});
 			};
 
@@ -626,7 +636,7 @@
 
 			vmenu.addEventListener('change', function (ev) {
 				var k = ev.target.getAttribute('data-fsn-v');
-				var val = k === 'stripes' ? (ev.target.checked ? 'on' : 'off') : ev.target.value;
+				var val = k === 'stripes' ? (ev.target.checked ? 'on' : 'off') : canon(k, ev.target.value);
 
 				if (!k || !offered(k, val)) {
 					return;

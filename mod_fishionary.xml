@@ -6,7 +6,7 @@
 	<copyright>(C) 2026 Chaotic Fish Design</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorUrl>https://chaoticfishdesign.com</authorUrl>
-	<version>0.5.2</version>
+	<version>0.6.0</version>
 	<description>MOD_FISHIONARY_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Fishionary</namespace>
 	<scriptfile>script.php</scriptfile>
@@ -37,9 +37,11 @@
 					<option value="classic">MOD_FISHIONARY_LOOK_CLASSIC</option>
 					<option value="simple">MOD_FISHIONARY_LOOK_SIMPLE</option>
 					<option value="elegant">MOD_FISHIONARY_LOOK_ELEGANT</option>
-					<option value="chaotic">MOD_FISHIONARY_LOOK_CHAOTIC</option>
+					<option value="cleanchaos">MOD_FISHIONARY_LOOK_CLEANCHAOS</option>
+					<option value="appropriatechaos">MOD_FISHIONARY_LOOK_APPROPRIATECHAOS</option>
 					<option value="civic">MOD_FISHIONARY_LOOK_CIVIC</option>
 					<option value="friendly">MOD_FISHIONARY_LOOK_FRIENDLY</option>
+					<option value="chaotic">MOD_FISHIONARY_LOOK_CHAOTIC</option>
 				</field>
 				<field name="color_mode" type="list" label="MOD_FISHIONARY_FIELD_COLOR_MODE" description="MOD_FISHIONARY_FIELD_COLOR_MODE_DESC" default="auto" validate="options">
 					<option value="auto">MOD_FISHIONARY_MODE_AUTO</option>
@@ -99,12 +101,13 @@
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
-				<field name="view_looks" type="checkboxes" label="MOD_FISHIONARY_FIELD_VIEW_LOOKS" description="MOD_FISHIONARY_FIELD_VIEW_LOOKS_DESC" default="corporate,classic,simple,elegant,chaotic,civic,friendly" showon="allow_view:1">
+				<field name="view_looks" type="checkboxes" label="MOD_FISHIONARY_FIELD_VIEW_LOOKS" description="MOD_FISHIONARY_FIELD_VIEW_LOOKS_DESC" default="corporate,classic,simple,elegant,cleanchaos,appropriatechaos,civic,friendly" showon="allow_view:1">
 					<option value="corporate">MOD_FISHIONARY_VL_CORPORATE</option>
 					<option value="classic">MOD_FISHIONARY_VL_CLASSIC</option>
 					<option value="simple">MOD_FISHIONARY_VL_SIMPLE</option>
 					<option value="elegant">MOD_FISHIONARY_VL_ELEGANT</option>
-					<option value="chaotic">MOD_FISHIONARY_VL_CHAOTIC</option>
+					<option value="cleanchaos">MOD_FISHIONARY_VL_CLEANCHAOS</option>
+					<option value="appropriatechaos">MOD_FISHIONARY_VL_APPROPRIATECHAOS</option>
 					<option value="civic">MOD_FISHIONARY_VL_CIVIC</option>
 					<option value="friendly">MOD_FISHIONARY_VL_FRIENDLY</option>
 				</field>

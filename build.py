@@ -10,7 +10,7 @@ import hashlib, os, re, shutil, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.environ.get('TOOLS', os.path.join(ROOT, '..', 'tools'))
-STAMP = (2026, 12, 8, 0, 0, 0)
+STAMP = (2026, 12, 16, 0, 0, 0)
 NAME = 'mod_fishionary'
 CSS_FILES = ['media/css/fishionary.css', 'media/css/fishionary-looks.css']
 

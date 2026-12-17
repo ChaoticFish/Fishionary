@@ -54,21 +54,29 @@ namespace {
 	{
 		public $used = array();
 
+		public $uris = array();
+
+		public function registerAndUseStyle($n, $uri = '', $o = array(), $a = array(), $d = array())
+		{
+			$this->used[] = 'style:' . $n;
+			$this->uris['style:' . $n] = $uri;
+
+			return $this;
+		}
+
+		public function registerAndUseScript($n, $uri = '', $o = array(), $a = array(), $d = array())
+		{
+			$this->used[] = 'script:' . $n;
+			$this->uris['script:' . $n] = $uri . (!empty($a['defer']) ? ' defer' : '');
+
+			return $this;
+		}
+
 		public function useStyle($n)
 		{
 			$this->used[] = 'style:' . $n;
 
 			return $this;
-		}
-
-		public function registerAndUseStyle($n, $uri = '', $o = array(), $at = array(), $d = array())
-		{
-			return $this->useStyle($n);
-		}
-
-		public function registerAndUseScript($n, $uri = '', $o = array(), $at = array(), $d = array())
-		{
-			return $this->useScript($n);
 		}
 
 		public function useScript($n)
@@ -143,6 +151,7 @@ namespace {
 		include dirname(__DIR__) . '/tmpl/default.php';
 
 		$GLOBALS['fsn_assets'] = $app->doc->wa->used;
+		$GLOBALS['fsn_asset_uris'] = $app->doc->wa->uris;
 
 		return (string) ob_get_clean();
 	}

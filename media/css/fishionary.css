@@ -1,6 +1,6 @@
 /*!
- * Fishionary 0.5.2 (mod_fishionary). Prefix: fsn-
- * @version    0.5.2
+ * Fishionary 0.6.0 (mod_fishionary). Prefix: fsn-
+ * @version    0.6.0
  * @license    GNU General Public License version 2 or later
  *
  * One structure, seven looks. Every colour, line and corner below comes from a
@@ -24,7 +24,7 @@
 .fsn-lab{font-weight:600}
 .fsn-input{background:var(--fsn-bg);border:var(--fsn-bw) solid var(--fsn-field-line);border-radius:var(--fsn-radius);color:inherit;font:inherit;max-width:100%;padding:.4rem .6rem;width:26rem}
 .fsn-count{color:var(--fsn-muted);font-size:.9rem}
-.fsn-acts{align-items:center;display:flex;flex-wrap:wrap;gap:.5rem}
+.fsn-acts{align-items:center;display:flex;flex-wrap:wrap;gap:.5rem;margin-left:auto}
 .fsn-export,.fsn-view{position:relative}
 .fsn-vbtn,.fsn-vmenu button,.fsn-xbtn,.fsn-xmenu button{background:var(--fsn-key-bg);border:var(--fsn-bw) solid var(--fsn-key-line);border-radius:var(--fsn-key-r);box-shadow:var(--fsn-shadow);color:var(--fsn-key-ink);cursor:pointer;font:inherit;font-weight:600;padding:.3rem .8rem}
 .fsn-vbtn:hover,.fsn-vmenu button:hover,.fsn-xbtn:hover,.fsn-xmenu button:hover{background:var(--fsn-key-hover-bg);border-color:var(--fsn-key-hover-bg);color:var(--fsn-key-hover-ink)}
@@ -111,6 +111,9 @@
 	.fsn-vmenu, .fsn-xmenu {
 		left: 0;
 		right: auto;
+	}
+	.fsn-acts {
+		margin-left: 0;
 	}
 	.fsn-table, .fsn-table tbody, .fsn-table tr, .fsn-table th, .fsn-table td {
 		display: block;

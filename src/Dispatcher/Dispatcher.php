@@ -2,7 +2,7 @@
 
 /**
  * @package    mod_fishionary
- * @version    0.5.2
+ * @version    0.6.0
  * @copyright  (C) 2026 Chaotic Fish Design
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
@@ -21,9 +21,9 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
 	use HelperFactoryAwareTrait;
 
 	/**
-	 * Draw the module, and if anything in it throws, keep the page alive: log the
-	 * problem, show nothing to visitors, and show the message to people who can
-	 * manage modules so a broken glossary can be diagnosed on the live site.
+	 * Safety net: if anything in the module throws while it renders (data, template, assets),
+	 * nothing half-drawn reaches the page. Visitors see nothing; people who can manage
+	 * modules see the message, and every error is logged under "mod_fishionary".
 	 */
 	public function dispatch()
 	{
@@ -33,28 +33,18 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
 
 		try {
 			parent::dispatch();
-			ob_end_flush();
+			echo ob_get_clean();
 		} catch (\Throwable $e) {
 			while (ob_get_level() > $level) {
 				ob_end_clean();
 			}
 
-			Log::add('mod_fishionary: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine(), Log::ERROR, 'mod_fishionary');
+			Log::add('mod_fishionary: ' . $e->getMessage(), Log::ERROR, 'mod_fishionary');
 
 			$identity = $this->getApplication()->getIdentity();
 
 			if ($identity && $identity->authorise('core.manage', 'com_modules')) {
-				$trace = array();
-
-				foreach (array_slice($e->getTrace(), 0, 6) as $t) {
-					$trace[] = (isset($t['file']) ? basename($t['file']) . ':' . ($t['line'] ?? '?') : '[internal]') . ' ' . ($t['class'] ?? '') . ($t['type'] ?? '') . ($t['function'] ?? '');
-				}
-
-				echo '<div class="alert alert-danger" role="alert"><strong>Fishionary could not be drawn.</strong> '
-					. htmlspecialchars(get_class($e) . ': ' . $e->getMessage(), ENT_QUOTES, 'UTF-8')
-					. '<br>' . htmlspecialchars($e->getFile() . ':' . $e->getLine(), ENT_QUOTES, 'UTF-8')
-					. '<pre class="mb-0 mt-2">' . htmlspecialchars(implode("\n", $trace), ENT_QUOTES, 'UTF-8') . '</pre>'
-					. '<small>Only people who can manage modules see this.</small></div>';
+				echo '<div class="alert alert-warning" role="alert">mod_fishionary: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</div>';
 			}
 		}
 	}

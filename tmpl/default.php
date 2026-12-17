@@ -2,7 +2,7 @@
 
 /**
  * @package    mod_fishionary
- * @version    0.5.2
+ * @version    0.6.0
  * @copyright  (C) 2026 Chaotic Fish Design
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
@@ -37,9 +37,9 @@ if (empty($g['groups'])) {
 }
 
 $wa = $app->getDocument()->getWebAssetManager();
-// Registered here, not only in joomla.asset.json, so the module still draws if Joomla has not read that file.
-$wa->registerAndUseStyle('mod_fishionary', 'mod_fishionary/fishionary.min.css', array('version' => '0.5.2'));
-$wa->registerAndUseScript('mod_fishionary', 'mod_fishionary/fishionary.min.js', array('version' => '0.5.2'), array('defer' => true));
+// The template registers its own files, so it never depends on Joomla having loaded joomla.asset.json first.
+$wa->registerAndUseStyle('mod_fishionary', 'mod_fishionary/fishionary.min.css');
+$wa->registerAndUseScript('mod_fishionary', 'mod_fishionary/fishionary.min.js', array(), array('defer' => true));
 
 $mid     = (int) $module->id;
 $cols    = $g['cols'];
@@ -52,11 +52,15 @@ $letters = (int) $params->get('show_letters', 1) === 1;
 $links   = (int) $params->get('link_related', 1) === 1;
 $style   = ($sticky && $offset > 0) ? ' style="--fsn-top:' . $offset . 'px"' : '';
 
-$allLooks = array('corporate', 'classic', 'simple', 'elegant', 'chaotic', 'civic', 'friendly');
+$allLooks = array('corporate', 'classic', 'simple', 'elegant', 'cleanchaos', 'appropriatechaos', 'civic', 'friendly');
+// Old names that still load a look: "chaotic" (0.1.0 to 0.5.x) and "chaos" both mean Clean Chaos.
+$lookAlias = array('chaotic' => 'cleanchaos', 'chaos' => 'cleanchaos');
+$canon     = static fn(string $v): string => $lookAlias[$v] ?? $v;
 $allModes = array('auto', 'light', 'dark');
 $allPos   = array('top', 'left', 'right');
 
 $look = (string) $params->get('look', 'corporate');
+$look = $canon($look);
 $look = in_array($look, $allLooks, true) ? $look : 'corporate';
 
 $mode = (string) $params->get('color_mode', 'auto');
@@ -68,12 +72,13 @@ $pos = in_array($pos, $allPos, true) ? $pos : 'top';
 
 // What a visitor may pick: the boxes the admin ticked, plus the admin's own default so Reset always has somewhere to go.
 $allowView = (int) $params->get('allow_view', 0) === 1;
-$choices   = static function ($raw, array $all, string $default) use ($allowView): array {
+$choices   = static function ($raw, array $all, string $default) use ($allowView, $canon): array {
 	if (!$allowView) {
 		return array($default);
 	}
 
 	$ticked = is_array($raw) ? $raw : array_map('trim', explode(',', (string) $raw));
+	$ticked = array_map(static fn($v) => $canon((string) $v), $ticked);
 
 	return array_values(array_filter($all, static fn(string $v): bool => $v === $default || in_array($v, $ticked, true)));
 };
@@ -87,7 +92,7 @@ $canView     = $allowView && (count($lookChoices) > 1 || count($modeChoices) > 1
 
 // Corporate and Classic live in the main stylesheet; the other looks load their own file, only when one can be shown.
 if (array_diff($canView ? $lookChoices : array($look), array('corporate', 'classic'))) {
-	$wa->registerAndUseStyle('mod_fishionary.looks', 'mod_fishionary/fishionary-looks.min.css', array('version' => '0.5.2'), array(), array('mod_fishionary'));
+	$wa->registerAndUseStyle('mod_fishionary.looks', 'mod_fishionary/fishionary-looks.min.css', array(), array(), array('mod_fishionary'));
 }
 
 $rail = $pos === 'top' ? '' : $pos;
@@ -104,7 +109,7 @@ $canExport = (int) $params->get('show_export', 1) === 1 && in_array((int) $param
 $fileName  = trim((string) preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $params->get('export_name', 'glossary')), '-');
 $fileName  = $fileName === '' ? 'glossary' : $fileName;
 
-$classes = 'fsn fsn--' . $look . ($sticky ? ' fsn--sticky' : '') . ($rail !== '' ? ' fsn--rail-' . $rail : '')
+$classes = 'fsn fsn--' . $look . ($look === 'cleanchaos' ? ' fsn--chaotic' : '') . ($sticky ? ' fsn--sticky' : '') . ($rail !== '' ? ' fsn--rail-' . $rail : '')
 	. ($striped ? ' fsn--striped' : '') . ((int) $params->get('row_highlight', 1) === 1 ? ' fsn--hl' : '');
 $modeAttr = $mode === 'auto' ? '' : ' data-fsn-mode="' . $mode . '"';
 $viewAttr = $canView
@@ -178,6 +183,9 @@ $exportData = $canExport
 <?php foreach ($set[0] as $v) : ?>
 						<label><input type="radio" name="fsn<?= $mid ?>_v<?= $key ?>" value="<?= $v ?>" data-fsn-v="<?= $key ?>"<?= $v === $set[1] ? ' checked' : '' ?>> <?= $e($labels[$key][$v]) ?></label>
 <?php endforeach; ?>
+<?php if ($key === 'mode' && in_array('appropriatechaos', $lookChoices, true)) : ?>
+						<p class="fsn-vnote"><?= $e(Text::_('MOD_FISHIONARY_VIEW_AC_NOTE')) ?></p>
+<?php endif; ?>
 					</fieldset>
 <?php endif; ?>
 <?php endforeach; ?>

@@ -7,7 +7,7 @@ A searchable glossary table for Joomla, built from one or more CSV or JSON files
 - A simple table: the term in bold, then whichever of Meaning, Definition and Related terms your file has.
 - Long definitions are cut at a limit you set and expand in place with **More**.
 - Related terms that are also entries become links that jump to them.
-- Seven looks: **Corporate** (the default: flat, neutral, thin rules), **Classic** (the original teal look), and five that match SquidForm's: **Simple**, **Elegant**, **Chaotic**, **Civic** and **Friendly**. All follow the site's light or dark theme.
+- Eight looks: **Corporate** (the default: flat, neutral, thin rules), **Classic** (the original teal look), **Simple**, **Elegant**, **Civic** and **Friendly**, plus the two Chaotic Fish Design looks: **Clean Chaos** (cream paper in an inked box) and **Appropriate Chaos** (the loud one: tilted colour cards, always cream paper). Every look except Appropriate Chaos follows the site's light or dark theme.
 - The letters can run across the top or down the left or right side.
 - An **Export** button (CSV, JSON, Print) that you can limit to an access level or switch off.
 - Optional **striped rows**, and a soft **row highlight** (an accent bar on the left that fades in, with a faint tint) for the row under the mouse or holding keyboard focus.
@@ -16,11 +16,11 @@ A searchable glossary table for Joomla, built from one or more CSV or JSON files
 - Every entry has its own link (`#fsn1-ato`), so you can point someone straight at a term.
 - The full table is real HTML from the server, so it works without JavaScript (the search and More button need it).
 
-**Version 0.5.2 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
+**Version 0.6.0 (beta).** Joomla 5 or 6, PHP 8.2 or newer. Prefix `fsn-`. Element `mod_fishionary`.
 
 ## Install
 
-1. Download `mod_fishionary-0.3.0.zip`.
+1. Download `mod_fishionary-0.6.0.zip`.
 2. System → Install → Extensions → upload the zip.
 3. Put your CSV or JSON file in the site's `files` folder (or anywhere inside the site folder).
 4. Content → Site Modules → New → **Fishionary**. Set **Glossary files**, pick a position (or leave the position empty and load it from an article, see below), and publish.
@@ -92,7 +92,7 @@ CSV and JSON files can be listed together. All files are merged into one glossar
 | Setting | Default | What it does |
 |---|---|---|
 | Glossary files | `files/glossary.csv` | One path per line; `*` allowed; CSV and JSON. |
-| Look | Corporate | Corporate, Classic, Simple, Elegant, Chaotic, Civic or Friendly. See "Looks" below. |
+| Look | Corporate | Corporate, Classic, Simple, Elegant, Clean Chaos, Appropriate Chaos, Civic or Friendly. See "Looks" below. |
 | Related terms are separated by | Semicolons or `\|` | Add commas only if your file uses them. |
 | Definition length limit | 200 | Longer definitions are cut near this many characters and get a **More** button. 0 never cuts. A definition only slightly over the limit (under 20 characters over) stays whole. |
 | Search box | Yes | Filter as you type. |
@@ -120,13 +120,14 @@ Joomla's own module settings apply as usual: **Access** (who sees it), **Positio
 
 ## Looks
 
-All seven share one structure and follow the site's Bootstrap colours, so a dark theme (`data-bs-theme="dark"`) gives a dark table with no extra CSS. Nothing is tinted behind a link, so links keep their contrast. Corporate and Classic are in the main stylesheet; the other five are in a second file that loads only when one of them is chosen.
+All eight share one structure. Seven of them follow the site's Bootstrap colours, so a dark theme (`data-bs-theme="dark"`) gives a dark table with no extra CSS; Appropriate Chaos is the exception and is always cream paper. Nothing is tinted behind a link, so links keep their contrast. Corporate and Classic are in the main stylesheet; the other six are in a second file that loads only when one of them is chosen.
 
 - **Corporate** (default): flat and restrained. Your template's own type, thin grey rules, a light grey header band, square corners (2 px), a navy accent used only for the header rule and the letter buttons' hover, a soft yellow for search hits, and a thin accent bar at the left of the row under the pointer.
 - **Classic**: the original look. Teal letter buttons and group bars, rounder corners, bright yellow hits.
 - **Simple**: adds nothing of its own. Your template's borders and greys, no colour accent. Pick it when the template already styles tables well.
 - **Elegant**: serif headings and terms, small capitals in the header, an underline-only search box, letters as plain links, and lots of air. A slate-blue accent.
-- **Chaotic**: Chaotic Fish Design. Cream paper in an inked box with a hard purple shadow, orange letter keys with a hard shadow, purple handwriting for terms and purple group bars. The handwriting font is Caveat if your site already has it, otherwise the system's handwriting face (nothing loads from outside).
+- **Clean Chaos** (called **Chaotic** before 0.6.0): Chaotic Fish Design with the volume down. Cream paper in an inked box with a hard purple shadow, orange letter keys with a hard shadow, purple handwriting for terms and purple group bars. It follows a dark page. The handwriting font is Caveat if your site already has it, otherwise the system's handwriting face (nothing loads from outside).
+- **Appropriate Chaos**: the loud one. Always cream paper (`#f8f0ea`) with ink (`#1f1f1c`), even on a dark page or with Colour mode set to Dark, so it reads as a sheet of paper laid on the page. Each letter group is its own card with a 3 px ink border, a hard offset shadow and a header that cycles orange, purple, teal and yellow. The search bar is an ink bar with paper text, the letters are paper pills with coloured shadows, terms are in handwriting and column headings in a monospace face. Related links get a wavy underline. The cards and letter buttons sit at a slight angle (under 0.6 degrees) that straightens on hover and focus; it never moves, and nothing is animated when the visitor's device asks to reduce motion. Fonts come through `--font-voice` (Caveat), `--font-mono` (Space Mono) and `--font-ui` (Atkinson Hyperlegible) if your site defines them, with plain system fallbacks otherwise; nothing loads from outside. On phones the cards become plain bordered boxes, and printing drops the tilt and shadows. Technical note: the cards are the table's own `tbody` groups (the table stays a table); the shadows use `filter: drop-shadow`, and the gap between cards is a generated empty row.
 - **Civic**: plain-spoken and sturdy, in the style of government service sites. Larger text, bold terms, 2 px dark outlines, a thick rule under the header, group bars with a thick blue edge and large letter targets.
 - **Friendly**: rounded and soft. Pill-shaped letter keys and search box, tinted group bars and a teal accent.
 
@@ -164,6 +165,8 @@ In dark mode the look's own dark values apply from `[data-bs-theme="dark"] .fsn-
 | `--fsn-ink`, `--fsn-size` | the text colour and size of the whole table (default: inherited) |
 | `--fsn-muted` | the entry count |
 
+Clean Chaos also keeps the class `fsn--chaotic` next to `fsn--cleanchaos`, so CSS you wrote for the old name still applies. Appropriate Chaos is built from fixed paper, ink and four accent colours (orange `#f77605`, purple `#721a82`, teal `#05b5c3`, yellow `#fcd602`) that were checked for contrast together, so most of its colours are written out in the look rather than read from the properties above; change them in your own CSS with the selector `.fsn.fsn--appropriatechaos` and check the contrast yourself.
+
 ## Letters on the side
 
 **Letters go** sets the letter bar across the top (default) or as a column down the left or right side of the table. The search box and Export button stay on top. With **Keep the search and letters in view** on, the column stays in view while the table scrolls, and scrolls on its own if the window is too short to show all 26 letters. On screens narrower than 600 px it becomes a row above the table.
@@ -172,7 +175,7 @@ In dark mode the look's own dark values apply from `[data-bs-theme="dark"] .fsn-
 
 Switch on **Let visitors choose** (Visitor choices tab) and a **View** button appears next to Export. It opens a small menu with up to four groups: **Look** (a list), **Colours** (Match the site, Light, Dark), **Letters** (across the top, down the left, down the right) and **Rows** (a Striped rows checkbox). Under the groups, **Reset to default** returns to your settings.
 
-- **You decide what is offered.** Tick the looks, colour modes and letter positions a visitor may pick. Your own Look, Colour mode and Letters settings are the starting point and are always offered, so Reset always has somewhere to go. A group with only your default left is not shown, and with nothing to choose the button does not appear.
+- **You decide what is offered.** Tick the looks, colour modes and letter positions a visitor may pick. Appropriate Chaos ignores the colour choice (it is always paper); the menu says so. Your own Look, Colour mode and Letters settings are the starting point and are always offered, so Reset always has somewhere to go. A group with only your default left is not shown, and with nothing to choose the button does not appear.
 - **Match the site** follows the template's light or dark theme (`data-bs-theme`), as before. **Light** and **Dark** fix the table to that mode and paint its own background, so a dark table on a light page (or the reverse) is readable. They set the Bootstrap colour variables inside the table only. If your template styles links with a rule more specific than `a`, related-term links may keep the template's colour in a forced mode.
 - **Remembering.** With **Remember the visitor's choices** on, the choice is kept in the visitor's own browser (`localStorage`, key `fishionary:view`; nothing goes to the server) and applies to every Fishionary on the site, including other glossaries on the same page and other tabs. A saved choice that a given module does not offer is ignored by that module. Picking your default clears that part of the saved choice. Off means every page load starts from your defaults.
 - The saved choice is applied when the script loads, so with a non-default choice the table can show your default for a moment first.
@@ -222,13 +225,13 @@ Every word Fishionary adds comes from the language file. Change any of them in S
 
 ## Changelog
 
-### 0.5.2 (beta, 2026-12-10)
+### 0.6.0 (beta, 2026-12-16)
 
-- **Fix: the module crashed the page on a real site** with "There is no mod_fishionary asset of a style type in the registry". The template now registers its own stylesheet and script, so it no longer depends on Joomla reading `joomla.asset.json`. Found with the 0.5.1 error box.
-
-### 0.5.1 (beta, 2026-12-10)
-
-- **Diagnostic build.** If anything inside the module throws an error, the page now keeps loading instead of showing a 500 page. The error is written to the Joomla log (category `mod_fishionary`), visitors see nothing, and people who can manage modules see a red box on the page with the message, file, line and the top of the trace. No new settings.
+- **Chaotic is now Clean Chaos**, with the same styling. The old name still works everywhere it was saved: a module set to `chaotic` loads Clean Chaos, a visitor who saved `chaotic` in their browser gets Clean Chaos, and `chaos` is accepted too. The Look list keeps an entry called **Clean Chaos (old name)** so an old module does not silently fall back to Corporate. Pick **Clean Chaos** there once and save to move to the new name. Clean Chaos keeps the old `fsn--chaotic` class next to `fsn--cleanchaos`.
+- **New look: Appropriate Chaos.** Always cream paper and ink, even on a dark page; every letter group is a tilted card with a hard coloured shadow and a header that cycles orange, purple, teal and yellow; ink search bar; handwriting terms; coloured letter pills; wavy related links. The tilt is static (under 0.6 degrees), straightens on hover and focus, and is eased only when the visitor has not asked to reduce motion. Phones get plain bordered cards; printing is flat. The View menu's colour choice stays, with a short note that this look is always paper.
+- **If visitors could pick looks** (Visitor choices tab): saved lists that contain the old `chaotic` still offer Clean Chaos, but the Clean Chaos box appears unticked until you tick it. Tick it once and save, and also tick Appropriate Chaos if you want to offer it. Saving without ticking it drops the old value.
+- **Menu fix (all looks):** when the search bar wraps so View and Export drop below the search box, the buttons now stay at the right edge, so their menus open inside the window instead of running off the left side.
+- Also in this build, carried over from the 0.5.1 and 0.5.2 fixes: the module's own template now registers its stylesheet and script (so Joomla no longer needs to know them in advance), and a safety net stops an error inside the module from breaking the page. It is logged under `mod_fishionary`; only people who can manage modules see the message.
 
 ### 0.5.0 (beta, 2026-12-08)
 

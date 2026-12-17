@@ -1,9 +1,9 @@
-"""0.5.0 striped rows and the soft row highlight in Chromium. Needs: bash tests/make_pages.sh. Run: python3 tests/test_rows.py"""
+"""0.6.0 striped rows and the soft row highlight in Chromium. Needs: bash tests/make_pages.sh. Run: python3 tests/test_rows.py"""
 import json, re
 from playwright.sync_api import sync_playwright
 
 AXE = "/home/claude/tools/node_modules/axe-core/axe.min.js"
-LOOKS = ["corporate", "classic", "simple", "elegant", "chaotic", "civic", "friendly"]
+LOOKS = ["corporate", "classic", "simple", "elegant", "cleanchaos", "appropriatechaos", "civic", "friendly"]
 passed = failed = 0
 errors = []
 
@@ -157,7 +157,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(450)
             v = axe(pg)
             ok(not v, "%s %s: axe with a focused row: %s" % (look, label, json.dumps(v)[:500]))
-            if pre in ("st", "sd") and look in ("corporate", "chaotic", "friendly"):
+            if pre in ("st", "sd") and look in ("corporate", "cleanchaos", "appropriatechaos", "friendly"):
                 pg.mouse.move(5, 5)
                 pg.hover("#fsn1_letter_A .fsn-row:nth-child(4)")
                 pg.wait_for_timeout(450)

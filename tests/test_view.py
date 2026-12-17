@@ -4,7 +4,7 @@ import json
 from playwright.sync_api import sync_playwright
 
 AXE = "/home/claude/tools/node_modules/axe-core/axe.min.js"
-LOOKS = ["corporate", "classic", "simple", "elegant", "chaotic", "civic", "friendly"]
+LOOKS = ["corporate", "classic", "simple", "elegant", "cleanchaos", "appropriatechaos", "civic", "friendly"]
 passed = failed = 0
 errors = []
 
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     ok(pg.locator(".fsn-acts .fsn-view").count() == 1 and pg.locator(".fsn-acts .fsn-export").count() == 1, "View and Export sit together")
     pg.click(".fsn-vbtn")
     ok(pg.get_attribute(".fsn-vbtn", "aria-expanded") == "true" and pg.locator(".fsn-vmenu").is_visible(), "menu opens")
-    ok(pg.locator(".fsn-vsel option").count() == 7 and pg.locator("[data-fsn-v=mode]").count() == 3 and pg.locator("[data-fsn-v=pos]").count() == 3, "7 looks, 3 modes, 3 letter positions")
+    ok(pg.locator(".fsn-vsel option").count() == 8 and pg.locator("[data-fsn-v=mode]").count() == 3 and pg.locator("[data-fsn-v=pos]").count() == 3, "8 looks, 3 modes, 3 letter positions")
     ok(pg.evaluate("document.querySelector('.fsn-vsel').value") == "corporate" and pg.is_checked("[data-fsn-v=mode][value=auto]") and pg.is_checked("[data-fsn-v=pos][value=top]"), "menu starts on the admin defaults")
     ok(pg.locator("label[for=fsn1_vl]").inner_text() == "Look" and pg.locator(".fsn-vset legend").count() == 3, "select has a label, radio groups have legends")
     pg.keyboard.press("Escape")

@@ -9,7 +9,7 @@ mk /tmp/small-dark.html "$F" '{}' 1
 mk /tmp/small-classic.html "$F" '{"look":"classic"}' ''
 mk /tmp/small-classic-dark.html "$F" '{"look":"classic"}' 1
 mk /tmp/big.html "files/big.csv" '{}' ''
-for look in simple elegant chaotic civic friendly; do
+for look in simple elegant cleanchaos appropriatechaos civic friendly; do
   mk /tmp/small-$look.html "$F" "{\"look\":\"$look\"}" ''
   mk /tmp/small-$look-dark.html "$F" "{\"look\":\"$look\"}" 1
 done
@@ -22,7 +22,7 @@ mk /tmp/inj.html "files/inj.csv" '{}' ''
 mk /tmp/big-rail-left.html "files/big.csv" '{"letters_pos":"left"}' ''
 mk /tmp/big-rail-right.html "files/big.csv" '{"letters_pos":"right"}' ''
 mk /tmp/small-noexport.html "$F" '{"show_export":0}' ''
-ALLM='"view_looks":["corporate","classic","simple","elegant","chaotic","civic","friendly"],"view_modes":["auto","light","dark"],"view_letters":["top","left","right"]'
+ALLM='"view_looks":["corporate","classic","simple","elegant","cleanchaos","appropriatechaos","civic","friendly"],"view_modes":["auto","light","dark"],"view_letters":["top","left","right"]'
 mk /tmp/view.html "$F" "{\"allow_view\":1,$ALLM}" ''
 mk /tmp/view-dark.html "$F" "{\"allow_view\":1,$ALLM}" 1
 mk /tmp/view-limited.html "$F" '{"allow_view":1,"view_looks":["civic"],"view_modes":["dark"],"view_letters":["left"]}' ''
@@ -32,14 +32,14 @@ mk /tmp/view-big.html "files/big.csv" "{\"allow_view\":1,$ALLM}" ''
 mk /tmp/view-two.html "$F" "{\"allow_view\":1,$ALLM,\"__also\":{\"allow_view\":1,\"view_looks\":[\"civic\",\"friendly\"],\"view_modes\":[\"auto\",\"light\",\"dark\"]}}" ''
 mk /tmp/force-dark.html "$F" '{"color_mode":"dark"}' ''
 mk /tmp/force-light-dark.html "$F" '{"color_mode":"light"}' 1
-for look in corporate classic simple elegant chaotic civic friendly; do
+for look in corporate classic simple elegant cleanchaos appropriatechaos civic friendly; do
   mk /tmp/fd-$look.html "$F" "{\"look\":\"$look\",\"color_mode\":\"dark\",\"allow_view\":1,$ALLM}" ''
   mk /tmp/fl-$look.html "$F" "{\"look\":\"$look\",\"color_mode\":\"light\",\"allow_view\":1,$ALLM}" 1
 done
 mk /tmp/stripe.html "$F" '{"striped":1}' ''
 mk /tmp/stripe-dark.html "$F" '{"striped":1}' 1
 mk /tmp/nohl.html "$F" '{"row_highlight":0}' ''
-for look in corporate classic simple elegant chaotic civic friendly; do
+for look in corporate classic simple elegant cleanchaos appropriatechaos civic friendly; do
   mk /tmp/st-$look.html "$F" "{\"look\":\"$look\",\"striped\":1}" ''
   mk /tmp/sd-$look.html "$F" "{\"look\":\"$look\",\"striped\":1}" 1
   mk /tmp/sf-$look.html "$F" "{\"look\":\"$look\",\"striped\":1,\"color_mode\":\"dark\"}" ''

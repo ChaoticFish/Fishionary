@@ -16,7 +16,7 @@ $top     = fsn_render($base + array('letters_pos' => 'top'), $samples, 1);
 $left    = fsn_render($base + array('letters_pos' => 'left'), $samples, 2);
 $right   = fsn_render($base + array('letters_pos' => 'right'), $samples, 3);
 $second  = fsn_render(array('csv_files' => 'terms.csv', 'look' => 'classic', 'sticky' => 0, 'show_letters' => 0, 'show_export' => 0), $samples, 4);
-$choose  = fsn_render(array('csv_files' => 'glossary-1.csv', 'allow_view' => 1, 'sticky' => 0, 'view_looks' => array('corporate', 'classic', 'simple', 'elegant', 'chaotic', 'civic', 'friendly'), 'view_modes' => array('auto', 'light', 'dark'), 'view_letters' => array('top', 'left', 'right')), $samples, 5);
+$choose  = fsn_render(array('csv_files' => 'glossary-1.csv', 'allow_view' => 1, 'sticky' => 0, 'view_looks' => array('corporate', 'classic', 'simple', 'elegant', 'cleanchaos', 'appropriatechaos', 'civic', 'friendly'), 'view_modes' => array('auto', 'light', 'dark'), 'view_letters' => array('top', 'left', 'right')), $samples, 5);
 $css     = file_get_contents(dirname(__DIR__) . '/media/css/fishionary.min.css') . file_get_contents(dirname(__DIR__) . '/media/css/fishionary-looks.min.css');
 $js      = file_get_contents(dirname(__DIR__) . '/media/js/fishionary.min.js');
 
@@ -47,7 +47,7 @@ h1,h2{line-height:1.2}
 <h1>Fishionary</h1>
 <p class="note">A demo with made-up sample entries. The glossary merges two CSV files and one JSON file. Try typing <strong>ato</strong>, <strong>ecran</strong> or <strong>around</strong>, jump with the letters, open the BCP entry with <strong>More</strong>, click a related term, and try <strong>Export</strong>.</p>
 <form class="ctl" aria-label="Demo controls" onsubmit="return false">
-<fieldset><legend>Look</legend><select id="look" aria-label="Look"><option value="corporate">Corporate (default)</option><option value="classic">Classic</option><option value="simple">Simple</option><option value="elegant">Elegant</option><option value="chaotic">Chaotic</option><option value="civic">Civic</option><option value="friendly">Friendly</option></select></fieldset>
+<fieldset><legend>Look</legend><select id="look" aria-label="Look"><option value="corporate">Corporate (default)</option><option value="classic">Classic</option><option value="simple">Simple</option><option value="elegant">Elegant</option><option value="cleanchaos">Clean Chaos</option><option value="appropriatechaos">Appropriate Chaos</option><option value="civic">Civic</option><option value="friendly">Friendly</option></select></fieldset>
 <fieldset><legend>Letters</legend><label><input type="radio" name="pos" value="1" checked> Top</label><label><input type="radio" name="pos" value="2"> Left</label><label><input type="radio" name="pos" value="3"> Right</label></fieldset>
 <fieldset><legend>Site theme</legend><label><input type="radio" name="mode" value="light" checked> Light</label><label><input type="radio" name="mode" value="dark"> Dark</label></fieldset>
 </form>
@@ -65,7 +65,7 @@ $choose
 <script>$js</script>
 <script>
 (function(){
-	var looks=['corporate','classic','simple','elegant','chaotic','civic','friendly'];
+	var looks=['corporate','classic','simple','elegant','cleanchaos','appropriatechaos','civic','friendly','chaotic'];
 	var boxes=document.querySelectorAll('#demo .fsn');
 	function show(){
 		var pos=document.querySelector('input[name=pos]:checked').value;
@@ -73,6 +73,7 @@ $choose
 		boxes.forEach(function(b){
 			looks.forEach(function(l){b.classList.remove('fsn--'+l);});
 			b.classList.add('fsn--'+look);
+			if(look==='cleanchaos'){b.classList.add('fsn--chaotic');}
 			b.hidden=b.id!=='fsn'+pos;
 		});
 	}

@@ -207,12 +207,36 @@ $g = fsn_glossary(array('csv_files' => 'files/evil.txt'), $site);
 ok(strpos(implode(' ', $g['warnings']), '.json') !== false, 'the "only .csv and .json" note');
 
 // 15. Looks
-foreach (array('simple', 'elegant', 'chaotic', 'civic', 'friendly') as $look) {
+foreach (array('simple', 'elegant', 'appropriatechaos', 'civic', 'friendly') as $look) {
 	$html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => $look), $site);
 	ok(strpos($html, 'class="fsn fsn--' . $look . ' fsn--sticky fsn--hl"') !== false && in_array('style:mod_fishionary.looks', $GLOBALS['fsn_assets'], true), "$look look: class and looks stylesheet");
 }
 fsn_render(array('csv_files' => 'files/a.csv'), $site);
 ok(!in_array('style:mod_fishionary.looks', $GLOBALS['fsn_assets'], true), 'corporate does not load the looks stylesheet');
+
+// 15b. Clean Chaos and the old names (0.6.0)
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => 'cleanchaos'), $site);
+ok(strpos($html, 'class="fsn fsn--cleanchaos fsn--chaotic fsn--sticky fsn--hl"') !== false && in_array('style:mod_fishionary.looks', $GLOBALS['fsn_assets'], true), 'cleanchaos: class, old fsn--chaotic class kept, looks stylesheet');
+foreach (array('chaotic', 'chaos') as $old) {
+	$html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => $old), $site);
+	ok(strpos($html, 'class="fsn fsn--cleanchaos fsn--chaotic fsn--sticky fsn--hl"') !== false && in_array('style:mod_fishionary.looks', $GLOBALS['fsn_assets'], true), "old look value '$old' loads Clean Chaos");
+}
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => 'appropriatechaos'), $site);
+ok(strpos($html, 'fsn--appropriatechaos') !== false && strpos($html, 'fsn--chaotic') === false && strpos($html, 'fsn--cleanchaos') === false, 'appropriatechaos does not carry the Clean Chaos classes');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => 'chaotic', 'allow_view' => 1, 'view_looks' => array('chaotic', 'civic')), $site);
+preg_match('/<select[^>]*data-fsn-v="look".*?<\/select>/s', $html, $m);
+ok(isset($m[0]) && substr_count($m[0], 'value="cleanchaos" selected') === 1 && strpos($m[0], 'value="chaotic"') === false && substr_count($m[0], '<option') === 2, 'old ticked value and old default both become one Clean Chaos choice');
+ok(preg_match('/data-fsn-view="[^"]*look&quot;:&quot;cleanchaos/', $html) === 1, 'the script is handed cleanchaos, not the old name');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_looks' => 'chaotic,appropriatechaos', 'view_modes' => array('light', 'dark')), $site);
+preg_match('/<select[^>]*data-fsn-v="look".*?<\/select>/s', $html, $m);
+ok(isset($m[0]) && strpos($m[0], 'value="cleanchaos"') !== false && strpos($m[0], 'value="appropriatechaos"') !== false, 'comma string with the old name works');
+ok(strpos($html, 'class="fsn-vnote"') !== false, 'the always-paper note is in the View menu when Appropriate Chaos can be picked');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_looks' => array('civic'), 'view_modes' => array('light', 'dark')), $site);
+ok(strpos($html, 'fsn-vnote') === false, 'no note when Appropriate Chaos cannot be picked');
+$uris = $GLOBALS['fsn_asset_uris'];
+ok(($uris['style:mod_fishionary'] ?? '') === 'mod_fishionary/fishionary.min.css' && ($uris['script:mod_fishionary'] ?? '') === 'mod_fishionary/fishionary.min.js defer', 'template registers its own stylesheet and deferred script (0.5.2 fix)');
+fsn_render(array('csv_files' => 'files/a.csv', 'look' => 'civic'), $site);
+ok(($GLOBALS['fsn_asset_uris']['style:mod_fishionary.looks'] ?? '') === 'mod_fishionary/fishionary-looks.min.css', 'looks stylesheet registered by the template too');
 
 // 16. Letters on the side
 $html = fsn_render(array('csv_files' => 'files/a.csv', 'letters_pos' => 'left'), $site);
