@@ -10,11 +10,12 @@ import hashlib, os, re, shutil, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.environ.get('TOOLS', os.path.join(ROOT, '..', 'tools'))
-STAMP = (2026, 12, 4, 0, 0, 0)
+STAMP = (2026, 12, 8, 0, 0, 0)
 NAME = 'mod_fishionary'
+CSS_FILES = ['media/css/fishionary.css', 'media/css/fishionary-looks.css']
 
 INSTALL = ['mod_fishionary.xml', 'script.php', 'LICENSE.txt', 'README.md', 'services', 'src', 'tmpl', 'language', 'media']
-VERSION_FILES = ['services/provider.php', 'src/Dispatcher/Dispatcher.php', 'src/Helper/FishionaryHelper.php', 'tmpl/default.php', 'script.php', 'media/js/fishionary.js', 'media/css/fishionary.css']
+VERSION_FILES = ['services/provider.php', 'src/Dispatcher/Dispatcher.php', 'src/Helper/FishionaryHelper.php', 'tmpl/default.php', 'script.php', 'media/js/fishionary.js', 'media/css/fishionary.css', 'media/css/fishionary-looks.css', 'src/Source/SourceInterface.php', 'src/Source/FileSource.php']
 
 
 def read(rel):
@@ -43,7 +44,9 @@ def version_check():
 
 
 def css_order_check():
-    css = re.sub(r'/\*.*?\*/', '', read('media/css/fishionary.css'), flags=re.S)
+    css = ''
+    for rel in CSS_FILES:
+        css += re.sub(r'/\*.*?\*/', '', read(rel), flags=re.S)
     bad = []
     for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
         sel = sel.strip()
@@ -63,7 +66,8 @@ def minify():
     for tool in (csso, terser):
         if not os.path.exists(tool):
             fail('missing ' + tool + ' (npm install terser csso in the tools folder)')
-    subprocess.check_call([csso, os.path.join(ROOT, 'media/css/fishionary.css'), '--output', os.path.join(ROOT, 'media/css/fishionary.min.css')])
+    for rel in CSS_FILES:
+        subprocess.check_call([csso, os.path.join(ROOT, rel), '--output', os.path.join(ROOT, rel.replace('.css', '.min.css'))])
     subprocess.check_call([terser, os.path.join(ROOT, 'media/js/fishionary.js'), '-c', '-m', '--comments', '/^!/', '-o', os.path.join(ROOT, 'media/js/fishionary.min.js')])
 
 

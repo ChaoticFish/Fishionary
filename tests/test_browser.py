@@ -160,7 +160,9 @@ with sync_playwright() as p:
     pg4 = new_page()
     pg4.focus(".fsn-input")
     pg4.keyboard.press("Tab")
-    ok(pg4.evaluate("document.activeElement.closest('.fsn-letters') !== null"), "Tab goes from search to the letter links")
+    ok(pg4.evaluate("document.activeElement.classList.contains('fsn-xbtn')"), "Tab goes from search to the Export button")
+    pg4.keyboard.press("Tab")
+    ok(pg4.evaluate("document.activeElement.closest('.fsn-letters') !== null"), "Tab goes on to the letter links")
 
     # ---------- phone ----------
     ph = new_page(w=390, h=800, is_mobile=True, has_touch=True)

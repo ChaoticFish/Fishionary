@@ -146,18 +146,19 @@ $html = fsn_render(array('csv_files' => 'files/a.csv'), $site, 3);
 ok(strpos($html, 'id="fsn3_letter_A"') !== false && strpos($html, 'href="#fsn3_letter_A"') !== false, 'letter anchors');
 ok(strpos($html, '<span class="fsn-off" aria-hidden="true">B</span>') !== false, 'empty letter greyed');
 ok(strpos($html, 'id="fsn3-ato"') !== false, 'row anchor');
-ok(strpos($html, '<a href="#fsn3-rmf">RMF</a>') !== false, 'related link rendered');
+ok(strpos($html, '<a class="fsn-ri" href="#fsn3-rmf">RMF</a>') !== false, 'related link rendered');
 ok(preg_match('/<th class="fsn-term" scope="row">ATO<\/th>/', $html) === 1, 'term is a row header');
 ok(strpos($html, 'POA&amp;M') !== false && strpos($html, 'POA&M') === false, 'text escaped');
 $html = fsn_render(array('csv_files' => 'files/long.csv', 'char_limit' => 200), $site);
 ok(strpos($html, 'data-fsn-cut') !== false && strpos($html, 'class="fsn-more"') !== false, 'More button on cut definition');
 ok(substr_count($html, 'data-fsn-cut') === 1, 'only the long one is cut');
 $html = fsn_render(array('csv_files' => 'files/a.csv', 'show_search' => 0, 'show_letters' => 0, 'sticky' => 0, 'link_related' => 0), $site);
-ok(strpos($html, 'fsn-input') === false && strpos($html, 'fsn-letters') === false && strpos($html, 'fsn--sticky') === false && strpos($html, '<a href="#fsn1-rmf">') === false, 'switches turn parts off');
+ok(strpos($html, 'fsn-input') === false && strpos($html, 'fsn-letters') === false && strpos($html, 'fsn--sticky') === false && strpos($html, '<a class="fsn-ri" href="#fsn1-rmf">') === false, 'switches turn parts off');
 $html = fsn_render(array('csv_files' => 'files/a.csv'), $site);
-ok(strpos($html, 'class="fsn fsn--sticky"') !== false && strpos($html, 'fsn--classic') === false, 'corporate is the default look (no extra class)');
+ok(strpos($html, 'class="fsn fsn--corporate fsn--sticky fsn--hl"') !== false && strpos($html, 'fsn--classic') === false, 'corporate is the default look');
 $html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => 'classic'), $site);
-ok(strpos($html, 'class="fsn fsn--classic fsn--sticky"') !== false, 'classic look adds its class');
+ok(strpos($html, 'class="fsn fsn--classic fsn--sticky fsn--hl"') !== false, 'classic look adds its class');
+ok(!in_array('style:mod_fishionary.looks', $GLOBALS['fsn_assets'], true), 'classic does not load the looks stylesheet');
 $html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => 'bogus'), $site);
 ok(strpos($html, 'fsn--classic') === false, 'unknown look falls back to corporate');
 $html = fsn_render(array('csv_files' => 'files/a.csv', 'sticky_offset' => 40), $site);
@@ -170,6 +171,128 @@ $html = fsn_render(array('csv_files' => 'files/a.csv', 'show_count' => 0), $site
 ok(strpos($html, 'fsn-count fsn-vh') !== false, 'count hidden but kept for screen readers');
 $html = fsn_render(array('csv_files' => 'files/terms.csv'), $site);
 ok(strpos($html, 'class="fsn-meaning"') === false && strpos($html, 'class="fsn-rel"') === false && substr_count($html, '<th scope="col">') === 2, 'only the columns that exist');
+
+// 14. JSON files
+$w('files/j1.json', json_encode(array(
+	array('Acronym' => 'API', 'Meaning' => 'Application Programming Interface', 'Definition' => 'A contract.', 'Related terms' => array('SDK', 'REST')),
+	array('acronym' => 'SDK', 'DEFINITION' => 'Kit.'),
+)));
+$g = fsn_glossary(array('csv_files' => 'files/j1.json'), $site);
+ok($g['total'] === 2 && $g['entries'][0]['term'] === 'API' && $g['entries'][0]['meaning'] === 'Application Programming Interface', 'json list of objects, header names matched (even with mixed keys)');
+ok(count($g['entries'][0]['related']) === 2 && $g['entries'][0]['related'][0]['id'] !== null, 'json related array becomes related links');
+$w('files/j2.json', json_encode(array('entries' => array(array('term' => 'Wrapped', 'definition' => 'Yes.')))));
+$g = fsn_glossary(array('csv_files' => 'files/j2.json'), $site);
+ok($g['total'] === 1 && $g['entries'][0]['term'] === 'Wrapped', 'json {"entries": [...]} wrapper');
+$w('files/j3.json', json_encode(array('Cache' => 'A nearby copy.', 'Bandwidth' => array('meaning' => 'Capacity', 'definition' => 'How much data.'))));
+$g = fsn_glossary(array('csv_files' => 'files/j3.json'), $site);
+ok($g['total'] === 2 && $g['entries'][0]['term'] === 'Bandwidth' && $g['entries'][0]['definition'] === 'How much data.' && $g['entries'][1]['definition'] === 'A nearby copy.', 'json object keyed by term, strings and objects mixed');
+$w('files/j4.json', json_encode(array(array('Term', 'Definition'), array('Rows', 'First row is the header.'))));
+$g = fsn_glossary(array('csv_files' => 'files/j4.json'), $site);
+ok($g['total'] === 1 && $g['entries'][0]['term'] === 'Rows', 'json list of lists with a header row');
+$w('files/jbad.json', '{"term": ');
+$g = fsn_glossary(array('csv_files' => 'files/jbad.json'), $site);
+ok($g['total'] === 0 && strpos(implode(' ', $g['warnings']), 'not valid JSON') !== false, 'broken json gives a note, no crash');
+$w('files/jbom.json', "\xEF\xBB\xBF" . json_encode(array(array('term' => 'Écran', 'definition' => 'Screen.')), JSON_UNESCAPED_UNICODE));
+$g = fsn_glossary(array('csv_files' => 'files/jbom.json'), $site);
+ok($g['total'] === 1 && $g['entries'][0]['term'] === 'Écran', 'json with a BOM');
+$g = fsn_glossary(array('csv_files' => "files/a.csv\nfiles/j1.json"), $site);
+ok($g['total'] === 4, 'csv and json merge: ' . $g['total']);
+$g = fsn_glossary(array('csv_files' => 'files/j3.json', 'related_split' => 'semi'), $site);
+@mkdir($site . '/files/jmix');
+$w('files/jmix/x.json', json_encode(array(array('term' => 'Xray', 'definition' => 'x'))));
+$w('files/jmix/y.csv', "Term,Definition\nYankee,y\n");
+$g = fsn_glossary(array('csv_files' => 'files/jmix/*'), $site);
+ok($g['total'] === 2 && !$g['warnings'], 'glob picks up both kinds');
+$g = fsn_glossary(array('csv_files' => 'files/evil.txt'), $site);
+ok(strpos(implode(' ', $g['warnings']), '.json') !== false, 'the "only .csv and .json" note');
+
+// 15. Looks
+foreach (array('simple', 'elegant', 'chaotic', 'civic', 'friendly') as $look) {
+	$html = fsn_render(array('csv_files' => 'files/a.csv', 'look' => $look), $site);
+	ok(strpos($html, 'class="fsn fsn--' . $look . ' fsn--sticky fsn--hl"') !== false && in_array('style:mod_fishionary.looks', $GLOBALS['fsn_assets'], true), "$look look: class and looks stylesheet");
+}
+fsn_render(array('csv_files' => 'files/a.csv'), $site);
+ok(!in_array('style:mod_fishionary.looks', $GLOBALS['fsn_assets'], true), 'corporate does not load the looks stylesheet');
+
+// 16. Letters on the side
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'letters_pos' => 'left'), $site);
+ok(strpos($html, 'fsn--rail-left') !== false && strpos($html, 'class="fsn-body"') !== false, 'rail: left class and body wrapper');
+ok(strpos($html, 'fsn-letters fsn-rail') < strpos($html, 'class="fsn-main"') && substr_count($html, '<nav') === 1, 'rail left: letters come before the table, only once');
+ok(strpos($html, 'class="fsn-bar"') !== false && strpos($html, 'fsn-bar') < strpos($html, 'fsn-body') && strpos(substr($html, 0, strpos($html, 'fsn-body')), 'fsn-letters') === false, 'rail: search bar stays on top without letters');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'letters_pos' => 'right'), $site);
+ok(strpos($html, 'fsn--rail-right') !== false && strpos($html, 'fsn-letters fsn-rail') > strpos($html, '</table>'), 'rail right: letters after the table');
+ok(substr_count($html, '<div') === substr_count($html, '</div>'), 'rail right: divs balance');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'letters_pos' => 'left', 'show_letters' => 0, 'show_search' => 0, 'show_export' => 0), $site);
+ok(strpos($html, 'fsn-rail') === false && strpos($html, 'fsn-body') === false && strpos($html, 'class="fsn-bar"') === false, 'letters off: no rail, no bar when nothing is in it');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'letters_pos' => 'sideways'), $site);
+ok(strpos($html, 'fsn-body') === false && strpos($html, 'fsn-letters"') !== false, 'unknown position falls back to the top');
+
+// 17. Export
+$html = fsn_render(array('csv_files' => 'files/a.csv'), $site);
+ok(strpos($html, 'class="fsn-export" hidden') !== false && strpos($html, 'data-fsn-x="csv"') !== false && strpos($html, 'data-fsn-file="glossary"') !== false, 'export on by default for Public (level 1)');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'show_export' => 0), $site);
+ok(strpos($html, 'fsn-export') === false && strpos($html, 'data-fsn-file') === false, 'export switched off');
+\FsnApp::$levels = array(1);
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'export_access' => 2), $site);
+ok(strpos($html, 'fsn-export') === false, 'export hidden from a visitor without the access level');
+\FsnApp::$levels = array(1, 2);
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'export_access' => 2), $site);
+ok(strpos($html, 'fsn-export') !== false, 'export shown to a visitor with the access level');
+\FsnApp::$levels = array(1);
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'export_name' => '../Our Terms 2026!'), $site);
+ok(strpos($html, 'data-fsn-file="Our-Terms-2026"') !== false, 'file name cleaned');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'export_name' => '###'), $site);
+ok(strpos($html, 'data-fsn-file="glossary"') !== false, 'empty file name falls back');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'show_search' => 0, 'letters_pos' => 'left'), $site);
+ok(strpos($html, 'fsn-export') !== false && strpos($html, 'fsn-input') === false, 'export button works with the search box off');
+
+// 18. Visitor choices
+$html = fsn_render(array('csv_files' => 'files/a.csv'), $site);
+ok(strpos($html, 'fsn-view') === false && strpos($html, 'data-fsn-view') === false && strpos($html, 'data-fsn-mode') === false, 'choices off by default: no View button, no attributes');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'color_mode' => 'dark'), $site);
+ok(strpos($html, 'data-fsn-mode="dark"') !== false && strpos($html, 'fsn-view') === false, 'colour mode dark set by the admin');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'color_mode' => 'purple'), $site);
+ok(strpos($html, 'data-fsn-mode') === false, 'unknown colour mode falls back to auto');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_looks' => array('civic', 'friendly'), 'view_modes' => array('dark'), 'view_letters' => array('left')), $site);
+ok(strpos($html, 'class="fsn-view" hidden') !== false && strpos($html, 'data-fsn-remember="1"') !== false, 'choices on: View button and remember flag');
+ok(preg_match('/data-fsn-view="[^"]*look[^"]*corporate/', $html) === 1, 'defaults handed to the script');
+preg_match('/<select[^>]*data-fsn-v="look".*?<\/select>/s', $html, $m);
+ok(isset($m[0]) && substr_count($m[0], '<option') === 3 && strpos($m[0], 'value="corporate" selected') !== false && strpos($m[0], 'value="classic"') === false, 'look choices = ticked ones plus the admin default, default selected');
+ok(substr_count($html, 'data-fsn-v="mode"') === 2 && strpos($html, 'value="auto" data-fsn-v="mode" checked') !== false, 'mode choices = dark plus the default (auto)');
+ok(substr_count($html, 'data-fsn-v="pos"') === 2 && strpos($html, 'fsn-body') !== false, 'letter choices = left plus the default (top), side wrapper present');
+ok(in_array('style:mod_fishionary.looks', $GLOBALS['fsn_assets'], true), 'looks stylesheet loads because a visitor may pick civic');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_looks' => array('classic'), 'view_modes' => array(), 'view_letters' => array()), $site);
+ok(strpos($html, 'data-fsn-v="look"') !== false && strpos($html, 'data-fsn-v="mode"') === false && strpos($html, 'data-fsn-v="pos"') === false, 'a group with only the default left is not offered');
+ok(!in_array('style:mod_fishionary.looks', $GLOBALS['fsn_assets'], true), 'no looks stylesheet when only corporate and classic can show');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_stripes' => 0, 'view_looks' => array(), 'view_modes' => array(), 'view_letters' => array()), $site);
+ok(strpos($html, 'fsn-view') === false, 'nothing to choose: no View button');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_looks' => 'classic,simple', 'view_modes' => array(), 'view_letters' => array()), $site);
+ok(substr_count($html, '<option') === 3, 'ticked list given as a comma string works');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'show_letters' => 0, 'view_stripes' => 0, 'view_letters' => array('left', 'right'), 'view_looks' => array(), 'view_modes' => array()), $site);
+ok(strpos($html, 'data-fsn-v="pos"') === false && strpos($html, 'fsn-view') === false, 'letters off: no letter choice');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_remember' => 0, 'view_modes' => array('dark')), $site);
+ok(strpos($html, 'data-fsn-remember="0"') !== false, 'remember switched off');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_looks' => array('<script>', 'civic'), 'look' => 'elegant'), $site);
+ok(strpos($html, '<script>') === false && strpos($html, 'value="civic"') !== false && strpos($html, 'value="elegant" selected') !== false, 'junk in the ticked list ignored');
+
+// 19. Easter egg
+$html = fsn_render(array('csv_files' => 'files/a.csv'), $site);
+ok(strpos($html, 'data-fsn-egg-fishionary="') !== false && strpos($html, 'data-fsn-egg-glub="') !== false, 'egg on by default');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'easter_egg' => 0), $site);
+ok(strpos($html, 'data-fsn-egg') === false, 'egg switched off');
+
+// 20. Striped rows and row highlight
+$html = fsn_render(array('csv_files' => 'files/a.csv'), $site);
+ok(strpos($html, 'fsn--hl') !== false && strpos($html, 'fsn--striped') === false, 'highlight on, stripes off by default');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'striped' => 1, 'row_highlight' => 0), $site);
+ok(strpos($html, 'fsn--striped') !== false && strpos($html, 'fsn--hl') === false, 'stripes on, highlight off');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_looks' => array(), 'view_modes' => array(), 'view_letters' => array(), 'striped' => 1), $site);
+ok(strpos($html, 'data-fsn-v="stripes" checked') !== false && strpos($html, '&quot;stripes&quot;:&quot;on&quot;') !== false, 'stripes choice is the only thing to pick: View button with a checked box');
+ok(substr_count($html, 'data-fsn-v="look"') === 0 && substr_count($html, 'data-fsn-v="mode"') === 0, 'and no empty look or mode groups');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1, 'view_stripes' => 0, 'view_modes' => array('dark')), $site);
+ok(strpos($html, 'data-fsn-v="stripes"') === false && strpos($html, '&quot;stripes&quot;:&quot;off&quot;') !== false, 'stripes choice off: no checkbox');
+$html = fsn_render(array('csv_files' => 'files/a.csv', 'allow_view' => 1), $site);
+ok(strpos($html, 'data-fsn-v="stripes"') !== false && strpos($html, 'data-fsn-v="stripes" checked') === false, 'checkbox starts unchecked when the admin default is off');
 
 echo "\n$pass passed, $fail failed\n";
 exit($fail ? 1 : 0);

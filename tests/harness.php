@@ -42,6 +42,8 @@ namespace Joomla\CMS\Language {
 namespace {
 	define('_JEXEC', 1);
 
+	require_once dirname(__DIR__) . '/src/Source/SourceInterface.php';
+	require_once dirname(__DIR__) . '/src/Source/FileSource.php';
 	require_once dirname(__DIR__) . '/src/Helper/FishionaryHelper.php';
 
 	foreach (parse_ini_file(dirname(__DIR__) . '/language/en-GB/mod_fishionary.ini', false, INI_SCANNER_RAW) as $k => $v) {
@@ -82,8 +84,19 @@ namespace {
 		}
 	}
 
+	class FsnUser
+	{
+		public function getAuthorisedViewLevels()
+		{
+			return FsnApp::$levels;
+		}
+	}
+
 	class FsnApp
 	{
+		/** View levels the pretend visitor holds (1 = Public). */
+		public static $levels = array(1);
+
 		public $doc;
 
 		public function __construct()
@@ -94,6 +107,11 @@ namespace {
 		public function getDocument()
 		{
 			return $this->doc;
+		}
+
+		public function getIdentity()
+		{
+			return new FsnUser();
 		}
 	}
 
@@ -113,6 +131,8 @@ namespace {
 
 		ob_start();
 		include dirname(__DIR__) . '/tmpl/default.php';
+
+		$GLOBALS['fsn_assets'] = $app->doc->wa->used;
 
 		return (string) ob_get_clean();
 	}

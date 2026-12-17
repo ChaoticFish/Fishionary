@@ -1,0 +1,20 @@
+[
+  {
+    "Acronym": "SBOM",
+    "Meaning": "Software Bill of Materials",
+    "Definition": "A list of every component inside a piece of software, with versions, so that a newly found flaw in one component can be traced to the systems that use it.",
+    "Related terms": ["SDK", "API"]
+  },
+  {
+    "Acronym": "SLA",
+    "Meaning": "Service Level Agreement",
+    "Definition": "A written promise about how well a service will perform, such as how often it is available and how quickly problems are fixed.",
+    "Related terms": ["RTO"]
+  },
+  {
+    "Acronym": "RTO",
+    "Meaning": "Recovery Time Objective",
+    "Definition": "The longest time a system can be down after a failure before the damage becomes unacceptable.",
+    "Related terms": ["SLA", "BCP"]
+  }
+]

@@ -3,9 +3,17 @@
 require __DIR__ . '/harness.php';
 [$self, $out, $root, $files, $json, $min, $dark] = array_pad($argv, 7, '');
 $params = array_merge(array('csv_files' => $files), json_decode($json ?: '{}', true));
+$also = $params['__also'] ?? null;
+unset($params['__also']);
 $body = fsn_render($params, $root, 1, true);
+
+if (is_array($also)) {
+	$body .= fsn_render(array_merge(array('csv_files' => $files), $also), $root, 2, true);
+}
+
 $dir = dirname(__DIR__) . '/media';
 $css = file_get_contents($dir . ($min ? '/css/fishionary.min.css' : '/css/fishionary.css'));
+$css .= file_get_contents($dir . ($min ? '/css/fishionary-looks.min.css' : '/css/fishionary-looks.css'));
 $js  = file_get_contents($dir . ($min ? '/js/fishionary.min.js' : '/js/fishionary.js'));
 $vars  = $dark
 	? '--bs-body-bg:#212529;--bs-body-color:#dee2e6;--bs-secondary-bg:#343a40;--bs-tertiary-bg:#2b3035;--bs-secondary-color:rgba(222,226,230,.75);--bs-link-color:#6ea8fe'
